@@ -57,6 +57,25 @@ function Update-WorexPerformance {
             $gpuValue = [math]::Min(100,[math]::Round((($gpu | Measure-Object UtilizationPercentage -Maximum).Maximum)))
             $script:GpuUsageText.Text = "$gpuValue %"; $script:GpuUsageBar.Value = $gpuValue
         } else { $script:GpuUsageText.Text = 'N/A'; $script:GpuUsageBar.Value = 0 }
+
+        # Short ICMP probe; this is latency to Cloudflare DNS, not game-server ping.
+        try {
+            $pinger = New-Object System.Net.NetworkInformation.Ping
+            $reply = $pinger.Send('1.1.1.1',700)
+            if ($reply.Status -eq [System.Net.NetworkInformation.IPStatus]::Success) {
+                $script:PingMonitorText.Text = "$($reply.RoundtripTime) ms"
+            } else { $script:PingMonitorText.Text = 'Timeout' }
+            $pinger.Dispose()
+        } catch { $script:PingMonitorText.Text = 'N/A' }
+
+        # ACPI thermal zones are not guaranteed to represent CPU/GPU package temperature.
+        try {
+            $zones = @(Get-CimInstance -Namespace root/wmi -ClassName MSAcpi_ThermalZoneTemperature -ErrorAction SilentlyContinue)
+            if ($zones.Count -gt 0) {
+                $celsius = [math]::Round((($zones | Measure-Object -Property CurrentTemperature -Maximum).Maximum / 10) - 273.15)
+                $script:ThermalMonitorText.Text = "$celsius C (ACPI)"
+            } else { $script:ThermalMonitorText.Text = 'N/A' }
+        } catch { $script:ThermalMonitorText.Text = 'N/A' }
     } catch { Write-Log "Performance monitor: $($_.Exception.Message)" }
 }
 
@@ -191,12 +210,20 @@ PowerShell: $($PSVersionTable.PSVersion)
                 <StackPanel><TextBlock Text="PRIVACY &amp; SECURITY" Foreground="#8FA9C9" FontSize="10" FontWeight="Bold"/><TextBlock Text="PROTECTED" Foreground="#35D49A" FontSize="22" FontWeight="Bold" Margin="0,8,0,2"/><TextBlock Text="No silent security changes" Foreground="#91A9C7" FontSize="11"/></StackPanel>
               </Border>
             </Grid>
-            <Border Grid.Row="2" Background="#111D30" BorderBrush="#24466D" BorderThickness="1" CornerRadius="12" Padding="16" Margin="0,0,0,12" MinHeight="94">
+            <Border Grid.Row="2" Background="#111D30" BorderBrush="#24466D" BorderThickness="1" CornerRadius="12" Padding="16" Margin="0,0,0,12" MinHeight="164">
                 <Grid VerticalAlignment="Center">
-                  <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
-                  <StackPanel Grid.Column="0" Margin="4,0,14,0"><TextBlock Text="CPU LOAD" Foreground="#8FA9C9" FontSize="10" FontWeight="Bold"/><TextBlock x:Name="CpuUsageText" Text="-- %" Foreground="#2695FF" FontSize="25" FontWeight="Bold" Margin="0,5,0,7"/><ProgressBar x:Name="CpuUsageBar" Height="7" Minimum="0" Maximum="100" Value="0" Background="#0A1424" Foreground="#168BFF"/></StackPanel>
-                  <StackPanel Grid.Column="1" Margin="4,0,14,0"><TextBlock Text="MEMORY LOAD" Foreground="#8FA9C9" FontSize="10" FontWeight="Bold"/><TextBlock x:Name="RamUsageText" Text="-- %" Foreground="#2695FF" FontSize="25" FontWeight="Bold" Margin="0,5,0,7"/><ProgressBar x:Name="RamUsageBar" Height="7" Minimum="0" Maximum="100" Value="0" Background="#0A1424" Foreground="#168BFF"/></StackPanel>
-                  <StackPanel Grid.Column="2" Margin="4,0,4,0"><TextBlock Text="GPU LOAD" Foreground="#8FA9C9" FontSize="10" FontWeight="Bold"/><TextBlock x:Name="GpuUsageText" Text="N/A" Foreground="#2695FF" FontSize="25" FontWeight="Bold" Margin="0,5,0,7"/><ProgressBar x:Name="GpuUsageBar" Height="7" Minimum="0" Maximum="100" Value="0" Background="#0A1424" Foreground="#168BFF"/></StackPanel>
+                  <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+                  <Grid Grid.Row="0">
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                    <StackPanel Grid.Column="0" Margin="4,0,14,12"><TextBlock Text="CPU LOAD" Foreground="#8FA9C9" FontSize="10" FontWeight="Bold"/><TextBlock x:Name="CpuUsageText" Text="-- %" Foreground="#2695FF" FontSize="25" FontWeight="Bold" Margin="0,5,0,7"/><ProgressBar x:Name="CpuUsageBar" Height="7" Minimum="0" Maximum="100" Value="0" Background="#0A1424" Foreground="#168BFF"/></StackPanel>
+                    <StackPanel Grid.Column="1" Margin="4,0,14,12"><TextBlock Text="MEMORY LOAD" Foreground="#8FA9C9" FontSize="10" FontWeight="Bold"/><TextBlock x:Name="RamUsageText" Text="-- %" Foreground="#2695FF" FontSize="25" FontWeight="Bold" Margin="0,5,0,7"/><ProgressBar x:Name="RamUsageBar" Height="7" Minimum="0" Maximum="100" Value="0" Background="#0A1424" Foreground="#168BFF"/></StackPanel>
+                    <StackPanel Grid.Column="2" Margin="4,0,4,12"><TextBlock Text="GPU LOAD" Foreground="#8FA9C9" FontSize="10" FontWeight="Bold"/><TextBlock x:Name="GpuUsageText" Text="N/A" Foreground="#2695FF" FontSize="25" FontWeight="Bold" Margin="0,5,0,7"/><ProgressBar x:Name="GpuUsageBar" Height="7" Minimum="0" Maximum="100" Value="0" Background="#0A1424" Foreground="#168BFF"/></StackPanel>
+                  </Grid>
+                  <Grid Grid.Row="1" Margin="4,6,4,0">
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                    <StackPanel Grid.Column="0"><TextBlock Text="NETWORK PING (1.1.1.1)" Foreground="#8FA9C9" FontSize="10" FontWeight="Bold"/><TextBlock x:Name="PingMonitorText" Text="Checking..." Foreground="#35D49A" FontSize="20" FontWeight="Bold" Margin="0,4,0,0"/></StackPanel>
+                    <StackPanel Grid.Column="1"><TextBlock Text="THERMAL SENSOR" Foreground="#8FA9C9" FontSize="10" FontWeight="Bold"/><TextBlock x:Name="ThermalMonitorText" Text="N/A" Foreground="#2695FF" FontSize="20" FontWeight="Bold" Margin="0,4,0,0"/></StackPanel>
+                  </Grid>
                 </Grid>
               </Border>
             <Grid Grid.Row="3" Margin="0,0,0,18">
@@ -467,7 +494,7 @@ function Find-WorexNamedControl {
     return $null
 }
 
-$names = @('StartupPanel','StartupStatus','RefreshStartup','OpenStartupSettings','CpuUsageText','CpuUsageBar','RamUsageText','RamUsageBar','GpuUsageText','GpuUsageBar','InfoText','RefreshInfo','ServiceSearch','RefreshServices','ServiceStatus','ServicesPanel','AppxSearch','RefreshAppx','AppxStatus','AppxPanel','OpenAppsSettings','OpenUpdatePage','CheckWingetUpdates','OpenUpdateHistory','UpdateOutput','FixFlushDns','FixNetworkSettings','FixWindowsUpdate','FixSfc','FixDism','FixWinget','FixOutput','ScanHardware','HardwareOutput','CreateWorexBackup','RefreshWorexBackups','ExportWorexBackup','ImportWorexBackup','BackupStatus','BackupList','RestoreWorexBackup','OpenBackupFolder','TweakCategory','TweakPreset','TweakRefresh','TweakStatus','TweaksPanel','ApplyTweaks','UndoTweaks','InstallCategory','InstallSearch','InstallStatus','AppsPanel','InstallSelected','UpgradeAll','OpenWingetApps','EnableGameMode','DisableGameDvr','FlushDns','HighPerformance','BalancedPlan','RestoreGameDvr','CreateRestore','RunSfc','RunDism','OpenWindowsUpdate','OpenInstalledApps','GamingMode','GamingPower','GamingXbox','GamingGraphics','GamingScan','GamingOutput','NetworkFlushDns','NetworkInfo','NetworkPing','NetworkSettings','NetworkOutput','PrivacySettings','SecuritySettings','StartupSettings','LogBox','DebloatSearch','DebloatRefresh','DebloatSelectSafe','DebloatStatus','DebloatPanel','DebloatRemove','DebloatOpenSettings')
+$names = @('StartupPanel','StartupStatus','RefreshStartup','OpenStartupSettings','CpuUsageText','CpuUsageBar','RamUsageText','RamUsageBar','GpuUsageText','GpuUsageBar','PingMonitorText','ThermalMonitorText','InfoText','RefreshInfo','ServiceSearch','RefreshServices','ServiceStatus','ServicesPanel','AppxSearch','RefreshAppx','AppxStatus','AppxPanel','OpenAppsSettings','OpenUpdatePage','CheckWingetUpdates','OpenUpdateHistory','UpdateOutput','FixFlushDns','FixNetworkSettings','FixWindowsUpdate','FixSfc','FixDism','FixWinget','FixOutput','ScanHardware','HardwareOutput','CreateWorexBackup','RefreshWorexBackups','ExportWorexBackup','ImportWorexBackup','BackupStatus','BackupList','RestoreWorexBackup','OpenBackupFolder','TweakCategory','TweakPreset','TweakRefresh','TweakStatus','TweaksPanel','ApplyTweaks','UndoTweaks','InstallCategory','InstallSearch','InstallStatus','AppsPanel','InstallSelected','UpgradeAll','OpenWingetApps','EnableGameMode','DisableGameDvr','FlushDns','HighPerformance','BalancedPlan','RestoreGameDvr','CreateRestore','RunSfc','RunDism','OpenWindowsUpdate','OpenInstalledApps','GamingMode','GamingPower','GamingXbox','GamingGraphics','GamingScan','GamingOutput','NetworkFlushDns','NetworkInfo','NetworkPing','NetworkSettings','NetworkOutput','PrivacySettings','SecuritySettings','StartupSettings','LogBox','DebloatSearch','DebloatRefresh','DebloatSelectSafe','DebloatStatus','DebloatPanel','DebloatRemove','DebloatOpenSettings')
 foreach ($name in $names) {
     $control = $window.FindName($name)
     if (-not $control) { $control = Find-WorexNamedControl -Root $window -Name $name }
