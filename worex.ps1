@@ -138,7 +138,7 @@ PowerShell: $($PSVersionTable.PSVersion)
         <TextBlock DockPanel.Dock="Right" Text="WOREX PERFORMANCE SUITE" Foreground="#6483A8" FontWeight="SemiBold" VerticalAlignment="Center"/>
       </DockPanel>
     </Border>
-    <TabControl Grid.Row="1" TabStripPlacement="Left" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch" Background="#080B12" BorderBrush="#1D2B40" Padding="5">
+    <TabControl Grid.Row="1" TabStripPlacement="Left" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch" Background="#080B12" BorderBrush="#1D2B40" Padding="5" ClipToBounds="False">
       <TabItem Header="Dashboard">
         <ScrollViewer HorizontalAlignment="Stretch" VerticalAlignment="Stretch" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
           <Grid Margin="20" HorizontalAlignment="Stretch">
@@ -238,9 +238,9 @@ PowerShell: $($PSVersionTable.PSVersion)
         </ScrollViewer>
       </TabItem>
       <TabItem Header="Tweak Explorer">
-        <Grid Margin="14" HorizontalAlignment="Stretch">
+        <Grid Margin="14" HorizontalAlignment="Stretch" Width="{Binding ActualWidth, RelativeSource={RelativeSource AncestorType=TabItem}}">
           <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
-          <StackPanel Grid.Row="0">
+          <StackPanel Grid.Row="0" HorizontalAlignment="Stretch">
             <TextBlock Text="Tweak Explorer" FontSize="22" FontWeight="Bold" Margin="0,0,0,8"/>
             <TextBlock Text="Izaberi podešavanja, pročitaj opis i proveri rizik pre primene. Podržane izmene čuvaju prethodno stanje radi vraćanja." Foreground="#9CB2CF" TextWrapping="Wrap" Margin="0,0,0,10"/>
             <DockPanel Margin="0,0,0,8">
@@ -250,7 +250,7 @@ PowerShell: $($PSVersionTable.PSVersion)
             </DockPanel>
           </StackPanel>
           <TextBlock x:Name="TweakStatus" Grid.Row="1" Text="Učitavanje tweakova..." Foreground="#8FA9C9" Margin="0,0,0,8"/>
-          <Border Grid.Row="2" MinHeight="320" HorizontalAlignment="Stretch" Background="#0D1420" BorderBrush="#1D2B40" BorderThickness="1" CornerRadius="6" Padding="8">
+          <Border Grid.Row="2" MinHeight="320" HorizontalAlignment="Stretch" Background="#0D1420" BorderBrush="#1D2B40" BorderThickness="1" CornerRadius="6" Padding="8" Width="{Binding ActualWidth, RelativeSource={RelativeSource AncestorType=Grid}}">
             <ScrollViewer x:Name="TweakListScroll" MinHeight="300" HorizontalAlignment="Stretch" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"><StackPanel x:Name="TweaksPanel" HorizontalAlignment="Stretch" Width="{Binding ViewportWidth, ElementName=TweakListScroll}"/></ScrollViewer>
           </Border>
           <WrapPanel Grid.Row="3" Margin="0,8,0,0">
