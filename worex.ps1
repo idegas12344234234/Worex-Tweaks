@@ -75,7 +75,7 @@ PowerShell: $($PSVersionTable.PSVersion)
       <Setter Property="Padding" Value="17,11"/>
       <Setter Property="Margin" Value="5"/>
       <Setter Property="FontWeight" Value="SemiBold"/>
-      <Setter Property="FontSize" Value="11"/>
+      <Setter Property="FontSize" Value="10"/>
       <Setter Property="Cursor" Value="Hand"/>
       <Setter Property="Template">
         <Setter.Value><ControlTemplate TargetType="Button">
@@ -93,10 +93,12 @@ PowerShell: $($PSVersionTable.PSVersion)
     <Style TargetType="TabItem">
       <Setter Property="Foreground" Value="#B8CBE3"/>
       <Setter Property="Background" Value="#111B2B"/>
-      <Setter Property="Padding" Value="8,5"/>
+      <Setter Property="Padding" Value="5,2"/>
       <Setter Property="Width" Value="148"/>
+      <Setter Property="Height" Value="31"/>
+      <Setter Property="MinHeight" Value="0"/>
       <Setter Property="HorizontalContentAlignment" Value="Left"/>
-      <Setter Property="Margin" Value="2,1,5,1"/>
+      <Setter Property="Margin" Value="1,1,4,1"/>
       <Setter Property="FontWeight" Value="SemiBold"/>
       <Setter Property="FontSize" Value="12"/>
       <Setter Property="Template">
