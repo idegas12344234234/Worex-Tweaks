@@ -1,0 +1,148 @@
+{
+  "schemaVersion": 1,
+  "packageManager": "winget",
+  "categories": [
+    {
+      "name": "Browsers",
+      "apps": [
+        {
+          "id": "Google.Chrome",
+          "name": "Google Chrome"
+        },
+        {
+          "id": "Mozilla.Firefox",
+          "name": "Mozilla Firefox"
+        },
+        {
+          "id": "Brave.Brave",
+          "name": "Brave"
+        },
+        {
+          "id": "Opera.Opera",
+          "name": "Opera"
+        }
+      ]
+    },
+    {
+      "name": "Communication",
+      "apps": [
+        {
+          "id": "Discord.Discord",
+          "name": "Discord"
+        },
+        {
+          "id": "Zoom.Zoom",
+          "name": "Zoom"
+        },
+        {
+          "id": "Telegram.TelegramDesktop",
+          "name": "Telegram"
+        },
+        {
+          "id": "WhatsApp.WhatsApp",
+          "name": "WhatsApp"
+        }
+      ]
+    },
+    {
+      "name": "Gaming",
+      "apps": [
+        {
+          "id": "Valve.Steam",
+          "name": "Steam"
+        },
+        {
+          "id": "EpicGames.EpicGamesLauncher",
+          "name": "Epic Games Launcher"
+        },
+        {
+          "id": "ElectronicArts.EADesktop",
+          "name": "EA app"
+        },
+        {
+          "id": "Ubisoft.Connect",
+          "name": "Ubisoft Connect"
+        },
+        {
+          "id": "GOG.Galaxy",
+          "name": "GOG Galaxy"
+        }
+      ]
+    },
+    {
+      "name": "Utilities",
+      "apps": [
+        {
+          "id": "7zip.7zip",
+          "name": "7-Zip"
+        },
+        {
+          "id": "voidtools.Everything",
+          "name": "Everything"
+        },
+        {
+          "id": "Microsoft.PowerToys",
+          "name": "PowerToys"
+        },
+        {
+          "id": "VideoLAN.VLC",
+          "name": "VLC"
+        },
+        {
+          "id": "ShareX.ShareX",
+          "name": "ShareX"
+        },
+        {
+          "id": "voidtools.Everything",
+          "name": "Everything"
+        }
+      ]
+    },
+    {
+      "name": "Development",
+      "apps": [
+        {
+          "id": "Microsoft.VisualStudioCode",
+          "name": "Visual Studio Code"
+        },
+        {
+          "id": "Git.Git",
+          "name": "Git"
+        },
+        {
+          "id": "Python.Python.3.12",
+          "name": "Python 3.12"
+        },
+        {
+          "id": "OpenJS.NodeJS.LTS",
+          "name": "Node.js LTS"
+        },
+        {
+          "id": "Docker.DockerDesktop",
+          "name": "Docker Desktop"
+        }
+      ]
+    },
+    {
+      "name": "Media & Design",
+      "apps": [
+        {
+          "id": "OBSProject.OBSStudio",
+          "name": "OBS Studio"
+        },
+        {
+          "id": "GIMP.GIMP",
+          "name": "GIMP"
+        },
+        {
+          "id": "BlenderFoundation.Blender",
+          "name": "Blender"
+        },
+        {
+          "id": "Audacity.Audacity",
+          "name": "Audacity"
+        }
+      ]
+    }
+  ]
+}
