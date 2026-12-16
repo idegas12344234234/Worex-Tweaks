@@ -201,13 +201,13 @@ PowerShell: $($PSVersionTable.PSVersion)
                   <StackPanel Grid.Column="2" Margin="4,0,4,0"><TextBlock Text="GPU LOAD" Foreground="#8FA9C9" FontSize="10" FontWeight="Bold"/><TextBlock x:Name="GpuUsageText" Text="Not available" Foreground="#2695FF" FontSize="25" FontWeight="Bold" Margin="0,5,0,7"/><ProgressBar x:Name="GpuUsageBar" Height="7" Minimum="0" Maximum="100" Value="0" Background="#0A1424" Foreground="#168BFF"/></StackPanel>
                 </Grid>
               </Border>
-              <Border Grid.Column="0" Background="#111D30" BorderBrush="#24466D" BorderThickness="1" CornerRadius="12" Padding="18" Margin="0,0,12,0">
+              <Border Grid.Row="1" Grid.Column="0" Background="#111D30" BorderBrush="#24466D" BorderThickness="1" CornerRadius="12" Padding="18" Margin="0,0,12,0">
                 <StackPanel>
                   <TextBlock Text="SYSTEM OVERVIEW" FontSize="14" FontWeight="Bold" Foreground="#2695FF" Margin="0,0,0,13"/>
                   <TextBlock x:Name="InfoText" FontFamily="Consolas" FontSize="13" Background="#0A1424" Padding="17" TextWrapping="Wrap" LineHeight="24"/>
                 </StackPanel>
               </Border>
-              <Border Grid.Column="1" Background="#111D30" BorderBrush="#24466D" BorderThickness="1" CornerRadius="12" Padding="18">
+              <Border Grid.Row="1" Grid.Column="1" Background="#111D30" BorderBrush="#24466D" BorderThickness="1" CornerRadius="12" Padding="18">
                 <StackPanel>
                   <TextBlock Text="SMART RECOMMENDATIONS" FontSize="14" FontWeight="Bold" Foreground="#2695FF" Margin="0,0,0,10"/>
                   <TextBlock Text="Review these areas to keep your PC running smoothly." Foreground="#91A9C7" TextWrapping="Wrap" Margin="0,0,0,8"/>
