@@ -492,8 +492,7 @@ try {
     $logoBitmap.EndInit()
     $logoBitmap.Freeze()
     $logoStream.Dispose()
-    $logoControl = $window.FindName('WorexLogo')
-    if ($logoControl) { $logoControl.Source = $logoBitmap }
+    $script:WorexLogoBitmap = $logoBitmap
 } catch {
     Write-Log "Logo load failed: $($_.Exception.Message)"
 }
@@ -514,6 +513,19 @@ function Find-WorexNamedControl {
         }
     }
     return $null
+}
+
+# Resolve the header image through the WPF visual tree after the helper exists.
+try {
+    $logoControl = Find-WorexNamedControl -Root $window -Name 'WorexLogo'
+    if ($logoControl -and $script:WorexLogoBitmap) {
+        $logoControl.Source = $script:WorexLogoBitmap
+        $logoControl.Visibility = [System.Windows.Visibility]::Visible
+    } else {
+        Write-Log 'WOREX logo control was not found in the visual tree.'
+    }
+} catch {
+    Write-Log "Logo assignment failed: $($_.Exception.Message)"
 }
 
 $names = @('StartupPanel','StartupStatus','RefreshStartup','OpenStartupSettings','CpuUsageText','CpuUsageBar','RamUsageText','RamUsageBar','GpuUsageText','GpuUsageBar','PingMonitorText','ThermalMonitorText','InfoText','RefreshInfo','ServiceSearch','RefreshServices','ServiceStatus','ServicesPanel','AppxSearch','RefreshAppx','AppxStatus','AppxPanel','OpenAppsSettings','OpenUpdatePage','CheckWingetUpdates','OpenUpdateHistory','UpdateOutput','FixFlushDns','FixNetworkSettings','FixWindowsUpdate','FixSfc','FixDism','FixWinget','FixOutput','ScanHardware','HardwareOutput','CreateWorexBackup','RefreshWorexBackups','ExportWorexBackup','ImportWorexBackup','BackupStatus','BackupList','RestoreWorexBackup','OpenBackupFolder','TweakCategory','TweakPreset','TweakRefresh','TweakStatus','TweaksPanel','ApplyTweaks','UndoTweaks','InstallCategory','InstallSearch','InstallStatus','AppsPanel','InstallSelected','UpgradeSelected','UninstallSelected','UpgradeAll','RefreshInstalledApps','OpenWingetApps','EnableGameMode','DisableGameDvr','FlushDns','HighPerformance','BalancedPlan','RestoreGameDvr','CreateRestore','RunSfc','RunDism','OpenWindowsUpdate','OpenInstalledApps','GamingMode','GamingPower','GamingXbox','GamingGraphics','GamingScan','GamingOutput','NetworkFlushDns','NetworkInfo','NetworkPing','NetworkSettings','NetworkOutput','PrivacySettings','SecuritySettings','StartupSettings','LogBox','DebloatSearch','DebloatRefresh','DebloatSelectSafe','DebloatStatus','DebloatPanel','DebloatRemove','DebloatOpenSettings')
