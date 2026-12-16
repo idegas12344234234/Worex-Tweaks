@@ -188,8 +188,11 @@ PowerShell: $($PSVersionTable.PSVersion)
             <Button x:Name="GamingPower" Content="HIGH PERFORMANCE PLAN"/>
             <Button x:Name="GamingXbox" Content="XBOX GAME BAR SETTINGS"/>
             <Button x:Name="GamingGraphics" Content="GRAPHICS SETTINGS"/>
+            <Button x:Name="GamingScan" Content="SCAN GAMING READINESS"/>
           </WrapPanel>
-          <TextBlock Text="Napomena: WOREX ne garantuje veći FPS ili manji ping. Ne primenjuj neproverene registry tweak-ove." Foreground="#8FA9C9" TextWrapping="Wrap" Margin="5,14"/>
+          <TextBlock Text="Gaming readiness • Proveri hardver, drajvere i aktivni power plan pre podešavanja." FontSize="16" FontWeight="SemiBold" Margin="5,18,5,8"/>
+          <TextBox x:Name="GamingOutput" IsReadOnly="True" Text="Klikni SCAN GAMING READINESS za pregled sistema." MinHeight="190" MaxHeight="300" Background="#101827" Foreground="#DCE8F8" BorderBrush="#26364D" Padding="12" FontFamily="Consolas" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto"/>
+          <TextBlock Text="Napomena: WOREX ne garantuje veći FPS ili manji ping. Skeniranje je read-only; ne menja podešavanja." Foreground="#8FA9C9" TextWrapping="Wrap" Margin="5,14"/>
         </StackPanel>
       </TabItem>
       <TabItem Header="Network">
@@ -284,7 +287,7 @@ PowerShell: $($PSVersionTable.PSVersion)
 $reader = New-Object System.Xml.XmlNodeReader $xaml
 $window = [Windows.Markup.XamlReader]::Load($reader)
 
-$names = @('InfoText','RefreshInfo','ServiceSearch','RefreshServices','ServiceStatus','ServicesPanel','AppxSearch','RefreshAppx','AppxStatus','AppxPanel','OpenAppsSettings','OpenUpdatePage','CheckWingetUpdates','OpenUpdateHistory','UpdateOutput','FixFlushDns','FixNetworkSettings','FixWindowsUpdate','FixSfc','FixDism','FixWinget','FixOutput','ScanHardware','HardwareOutput','CreateWorexBackup','RefreshWorexBackups','ExportWorexBackup','ImportWorexBackup','BackupStatus','BackupList','RestoreWorexBackup','OpenBackupFolder','TweakCategory','TweakPreset','TweakRefresh','TweakStatus','TweaksPanel','ApplyTweaks','UndoTweaks','InstallCategory','InstallSearch','InstallStatus','AppsPanel','InstallSelected','UpgradeAll','OpenWingetApps','EnableGameMode','DisableGameDvr','FlushDns','HighPerformance','BalancedPlan','RestoreGameDvr','CreateRestore','RunSfc','RunDism','OpenWindowsUpdate','OpenInstalledApps','GamingMode','GamingPower','GamingXbox','GamingGraphics','NetworkFlushDns','NetworkInfo','NetworkPing','NetworkSettings','NetworkOutput','PrivacySettings','SecuritySettings','StartupSettings','LogBox')
+$names = @('InfoText','RefreshInfo','ServiceSearch','RefreshServices','ServiceStatus','ServicesPanel','AppxSearch','RefreshAppx','AppxStatus','AppxPanel','OpenAppsSettings','OpenUpdatePage','CheckWingetUpdates','OpenUpdateHistory','UpdateOutput','FixFlushDns','FixNetworkSettings','FixWindowsUpdate','FixSfc','FixDism','FixWinget','FixOutput','ScanHardware','HardwareOutput','CreateWorexBackup','RefreshWorexBackups','ExportWorexBackup','ImportWorexBackup','BackupStatus','BackupList','RestoreWorexBackup','OpenBackupFolder','TweakCategory','TweakPreset','TweakRefresh','TweakStatus','TweaksPanel','ApplyTweaks','UndoTweaks','InstallCategory','InstallSearch','InstallStatus','AppsPanel','InstallSelected','UpgradeAll','OpenWingetApps','EnableGameMode','DisableGameDvr','FlushDns','HighPerformance','BalancedPlan','RestoreGameDvr','CreateRestore','RunSfc','RunDism','OpenWindowsUpdate','OpenInstalledApps','GamingMode','GamingPower','GamingXbox','GamingGraphics','GamingScan','GamingOutput','NetworkFlushDns','NetworkInfo','NetworkPing','NetworkSettings','NetworkOutput','PrivacySettings','SecuritySettings','StartupSettings','LogBox')
 foreach ($name in $names) { Set-Variable -Name $name -Value $window.FindName($name) -Scope Script }
 $script:LogBox = $LogBox
 
@@ -648,6 +651,35 @@ $GamingMode.Add_Click({ $EnableGameMode.RaiseEvent([System.Windows.RoutedEventAr
 $GamingPower.Add_Click({ $HighPerformance.RaiseEvent([System.Windows.RoutedEventArgs]::new([System.Windows.Controls.Primitives.ButtonBase]::ClickEvent)) })
 $GamingXbox.Add_Click({ Start-Process 'ms-settings:gaming-gamebar' })
 $GamingGraphics.Add_Click({ Start-Process 'ms-settings:display-advancedgraphics' })
+$GamingScan.Add_Click({
+    try {
+        $cpu = Get-CimInstance Win32_Processor | Select-Object -First 1
+        $gpu = @(Get-CimInstance Win32_VideoController)
+        $os = Get-CimInstance Win32_OperatingSystem
+        $ramTotal = [math]::Round($os.TotalVisibleMemorySize / 1MB, 1)
+        $ramFree = [math]::Round($os.FreePhysicalMemory / 1MB, 1)
+        $nl = [Environment]::NewLine
+        $activePlan = (powercfg /getactivescheme 2>&1 | Out-String).Trim()
+        $gpuLines = foreach ($g in $gpu) {
+            $driver = if ($g.DriverVersion) { $g.DriverVersion } else { 'N/A' }
+            ("GPU: " + $g.Name + $nl + "Driver: " + $driver + $nl + "Resolution: " + $g.CurrentHorizontalResolution + "x" + $g.CurrentVerticalResolution)
+        }
+        $script:GamingOutput.Text = @(
+            "CPU: $($cpu.Name)"
+            "Logical processors: $($cpu.NumberOfLogicalProcessors)"
+            "RAM: $ramFree GB free / $ramTotal GB total"
+            ($gpuLines -join ($nl + $nl))
+            "Active power plan: $activePlan"
+            "Windows: $($os.Caption) (Build $($os.BuildNumber))"
+            ""
+            "This scan is read-only. It does not change settings or guarantee FPS gains."
+        ) -join $nl
+        Write-Log 'Gaming readiness scan completed.'
+    } catch {
+        $script:GamingOutput.Text = "Scan failed: $($_.Exception.Message)"
+        Write-Log "ERROR: Gaming readiness scan - $($_.Exception.Message)"
+    }
+})
 $NetworkFlushDns.Add_Click({ Invoke-LoggedAction 'Flush DNS' { & ipconfig /flushdns } })
 $NetworkInfo.Add_Click({
     try {
