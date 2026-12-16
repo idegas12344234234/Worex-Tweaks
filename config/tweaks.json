@@ -1,0 +1,66 @@
+{
+  "schemaVersion": 1,
+  "notice": "Review each change. Some policies differ by Windows edition/build. Reboot may be required.",
+  "tweaks": [
+    {
+      "id": "game-mode",
+      "name": "Enable Windows Game Mode",
+      "category": "Gaming",
+      "risk": "low",
+      "reversible": true,
+      "description": "Enables Game Mode for the current user.",
+      "apply": "Set-GameMode -Enabled $true",
+      "undo": "Set-GameMode -Enabled $false"
+    },
+    {
+      "id": "game-dvr-off",
+      "name": "Disable Game DVR capture",
+      "category": "Gaming",
+      "risk": "low",
+      "reversible": true,
+      "description": "Disables background game capture for the current user.",
+      "apply": "Set-GameDvr -Enabled $false",
+      "undo": "Set-GameDvr -Enabled $true"
+    },
+    {
+      "id": "power-balanced",
+      "name": "Use Balanced power plan",
+      "category": "Power",
+      "risk": "low",
+      "reversible": true,
+      "description": "Activates the built-in Balanced plan.",
+      "apply": "Set-PowerPlan -Plan Balanced",
+      "undo": "Set-PowerPlan -Plan Previous"
+    },
+    {
+      "id": "dns-flush",
+      "name": "Flush DNS resolver cache",
+      "category": "Network",
+      "risk": "low",
+      "reversible": true,
+      "description": "Clears the local DNS cache; no persistent setting is changed.",
+      "apply": "Clear-DnsCache",
+      "undo": null
+    },
+    {
+      "id": "transparency-off",
+      "name": "Disable transparency effects",
+      "category": "Appearance",
+      "risk": "low",
+      "reversible": true,
+      "description": "Disables Windows transparency for the current user.",
+      "apply": "Set-Transparency -Enabled $false",
+      "undo": "Set-Transparency -Enabled $true"
+    },
+    {
+      "id": "mouse-acceleration-off",
+      "name": "Disable enhanced pointer precision",
+      "category": "Input",
+      "risk": "low",
+      "reversible": true,
+      "description": "Disables Windows mouse acceleration for the current user.",
+      "apply": "Set-MouseAcceleration -Enabled $false",
+      "undo": "Set-MouseAcceleration -Enabled $true"
+    }
+  ]
+}
