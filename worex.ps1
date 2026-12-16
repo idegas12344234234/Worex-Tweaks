@@ -341,7 +341,19 @@ $script:TweakCatalog = @(
     @{ Id='TransparencyOff'; Name='Turn off transparency effects'; Category='Appearance'; Description='Isključuje Windows providne efekte radi jednostavnijeg prikaza.'; Risk='Low'; Path='HKCU:\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize'; NameValue='EnableTransparency'; Kind='DWord'; Value=0 },
     @{ Id='MouseAccelOff'; Name='Disable mouse acceleration'; Category='Gaming'; Description='Isključuje Enhance Pointer Precision za doslednije kretanje miša.'; Risk='Low'; Path='HKCU:\Control Panel\Mouse'; NameValue='MouseSpeed'; Kind='String'; Value='0' },
     @{ Id='ShowExtensions'; Name='Show file extensions'; Category='Explorer'; Description='Prikazuje ekstenzije poznatih tipova fajlova u File Explorer-u.'; Risk='Low'; Path='HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced'; NameValue='HideFileExt'; Kind='DWord'; Value=0 },
-    @{ Id='DarkApps'; Name='Use dark mode for apps'; Category='Appearance'; Description='Postavlja tamni režim za Windows aplikacije.'; Risk='Low'; Path='HKCU:\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize'; NameValue='AppsUseLightTheme'; Kind='DWord'; Value=0 }
+    @{ Id='DarkApps'; Name='Use dark mode for apps'; Category='Appearance'; Description='Postavlja tamni režim za Windows aplikacije.'; Risk='Low'; Path='HKCU:\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize'; NameValue='AppsUseLightTheme'; Kind='DWord'; Value=0 },
+    @{ Id='ShowHiddenFiles'; Name='Show hidden files'; Category='Explorer'; Description='Prikazuje fajlove i foldere označene kao hidden.'; Risk='Low'; Path='HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced'; NameValue='Hidden'; Kind='DWord'; Value=1 },
+    @{ Id='HideFileExtOff'; Name='Show known file extensions'; Category='Explorer'; Description='Prikazuje ekstenzije poznatih tipova fajlova.'; Risk='Low'; Path='HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced'; NameValue='HideFileExt'; Kind='DWord'; Value=0 },
+    @{ Id='LaunchToThisPC'; Name='Open File Explorer to This PC'; Category='Explorer'; Description='Otvara File Explorer na This PC umesto Quick Access.'; Risk='Low'; Path='HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced'; NameValue='LaunchTo'; Kind='DWord'; Value=1 },
+    @{ Id='TaskbarEndTask'; Name='Enable End task on taskbar'; Category='Windows'; Description='Dodaje End task opciju u taskbar meni aplikacija, ako je podržano u ovoj verziji Windows-a.'; Risk='Low'; Path='HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced\TaskbarDeveloperSettings'; NameValue='TaskbarEndTask'; Kind='DWord'; Value=1 },
+    @{ Id='DisableSearchHighlights'; Name='Disable Search highlights'; Category='Windows'; Description='Isključuje istaknute sadržaje u Windows Search-u.'; Risk='Low'; Path='HKCU:\Software\Microsoft\Windows\CurrentVersion\SearchSettings'; NameValue='IsDynamicSearchBoxEnabled'; Kind='DWord'; Value=0 },
+    @{ Id='TaskbarWidgetsOff'; Name='Hide taskbar Widgets'; Category='Windows'; Description='Isključuje prikaz Widgets dugmeta na taskbaru za trenutnog korisnika.'; Risk='Low'; Path='HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced'; NameValue='TaskbarDa'; Kind='DWord'; Value=0 },
+    @{ Id='TaskbarChatOff'; Name='Hide Chat button'; Category='Windows'; Description='Isključuje Chat/Meet Now dugme na taskbaru na sistemima koji podržavaju ovu postavku.'; Risk='Low'; Path='HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced'; NameValue='TaskbarMn'; Kind='DWord'; Value=0 },
+    @{ Id='SnapAssistOn'; Name='Enable Snap Assist suggestions'; Category='Appearance'; Description='Uključuje predloge za raspored prozora pri korišćenju Snap funkcija.'; Risk='Low'; Path='HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced'; NameValue='EnableSnapAssistFlyout'; Kind='DWord'; Value=1 },
+    @{ Id='MouseTrailsOff'; Name='Disable mouse pointer trails'; Category='Gaming'; Description='Isključuje tragove pokazivača miša.'; Risk='Low'; Path='HKCU:\Control Panel\Mouse'; NameValue='MouseTrails'; Kind='String'; Value='0' },
+    @{ Id='GameDvrCaptureOff'; Name='Disable background game capture'; Category='Gaming'; Description='Isključuje pozadinsko Windows snimanje igara za trenutnog korisnika.'; Risk='Low'; Path='HKCU:\Software\Microsoft\Windows\CurrentVersion\GameDVR'; NameValue='AppCaptureEnabled'; Kind='DWord'; Value=0 },
+    @{ Id='MenuShowDelay'; Name='Set menu show delay to 100 ms'; Category='Appearance'; Description='Smanjuje čekanje pri otvaranju Windows menija; subjektivna promena odziva.'; Risk='Low'; Path='HKCU:\Control Panel\Desktop'; NameValue='MenuShowDelay'; Kind='String'; Value='100' },
+    @{ Id='DisableAeroShake'; Name='Disable title bar window shake'; Category='Appearance'; Description='Sprečava minimizovanje drugih prozora kada se prozor protrese mišem.'; Risk='Low'; Path='HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced'; NameValue='DisallowShaking'; Kind='DWord'; Value=1 }
 )
 $script:TweakBackupFile = Join-Path $script:LogDir 'tweak-backups.json'
 $script:TweakBackups = @{}
@@ -436,7 +448,7 @@ function Undo-WorexTweak {
     Write-Log "SUCCESS: Reverted tweak $($Tweak.Name)"
 }
 $script:TweakCategory.Items.Add('All categories') | Out-Null
-@('Gaming','Appearance','Explorer') | ForEach-Object { $script:TweakCategory.Items.Add($_) | Out-Null }
+@('Gaming','Appearance','Explorer','Windows') | ForEach-Object { $script:TweakCategory.Items.Add($_) | Out-Null }
 $script:TweakCategory.SelectedIndex = 0
 @('Custom','Minimal','Standard','Advanced') | ForEach-Object { $script:TweakPreset.Items.Add($_) | Out-Null }
 $script:TweakPreset.SelectedIndex = 0
