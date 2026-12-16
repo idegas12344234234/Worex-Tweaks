@@ -1,28 +1,26 @@
 # WOREX TWEAKS
 
-A PowerShell-based Windows utility with a dark interface and electric-blue accents.
+An independent PowerShell/WPF Windows utility with a dark interface and electric-blue accents.
 
-WOREX TWEAKS is an independent project. It is not affiliated with or endorsed by Chris Titus Tech.
-
-## Project files
-
-- `worex.ps1` — initial WPF interface
-- `modules/Worex.Core.psm1` — reusable PowerShell functions
-- `config/apps.json` — categorized WinGet app catalog
-- `config/tweaks.json` — tweak metadata and safety labels
-- `docs/ROADMAP.md` — feature roadmap and implementation status
+WOREX TWEAKS is not affiliated with or endorsed by Chris Titus Tech. It aims to provide comparable categories of Windows utility features through original code.
 
 ## Run
 
-Open Windows PowerShell as Administrator, download/clone this repository, then run:
+Open Windows PowerShell in the repository folder. For administrator-only functions, start PowerShell as Administrator.
 
 ```powershell
-Set-ExecutionPolicy -Scope Process Bypass
+Set-ExecutionPolicy -Scope Process Bypass -Force
+Unblock-File .\worex.ps1
 .\worex.ps1
 ```
 
-Only run scripts you have reviewed. Some operations require administrator rights. Create a restore point before applying system-wide changes.
+## Repository layout
+- `worex.ps1` — WPF user interface
+- `modules/Worex.Core.psm1` — core actions
+- `modules/Worex.Diagnostics.psm1` — system, hardware, network, service and AppX diagnostics
+- `config/apps.json` — categorized WinGet app catalog
+- `config/tweaks.json` — tweak metadata
+- `docs/FEATURE-MATRIX.md` — current baseline, additions and remaining work
 
 ## Important
-
-This is an early development build. It is not yet a feature-complete WinUtil replacement. See [the roadmap](docs/ROADMAP.md).
+This is an active development build, not yet feature-complete parity with WinUtil. Some tabs are inventory/shortcut tools rather than full managers. Review scripts before running; create a restore point before system changes. Never disable security features just to chase benchmark claims.
