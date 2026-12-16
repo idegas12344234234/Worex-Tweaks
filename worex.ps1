@@ -515,20 +515,21 @@ function Find-WorexNamedControl {
     return $null
 }
 
-# Assign the logo only after WPF has built the visual tree.
-$window.Add_Loaded({
+# Assign the embedded logo after the window has been rendered.
+$window.Add_ContentRendered({
     try {
-        $logoControl = Find-WorexNamedControl -Root $window -Name 'WorexLogo'
-        if (-not $logoControl) { $logoControl = $window.FindName('WorexLogo') }
-        if ($logoControl -and $script:WorexLogoBitmap) {
-            $logoControl.Source = $script:WorexLogoBitmap
-            $logoControl.Visibility = [System.Windows.Visibility]::Visible
-            $logoControl.Width = 88
-            $logoControl.Height = 56
-            Write-Log 'WOREX logo displayed in header.'
-        } else {
-            Write-Log 'WOREX logo control or bitmap is missing.'
+        $logoControl = $window.FindName('WorexLogo')
+        if (-not $logoControl) {
+            $logoControl = Find-WorexNamedControl -Root $window -Name 'WorexLogo'
         }
+        if (-not $script:WorexLogoBitmap) { throw 'Embedded logo bitmap was not decoded.' }
+        if (-not $logoControl) { throw 'Header image control was not found.' }
+        $logoControl.Source = $script:WorexLogoBitmap
+        $logoControl.Visibility = [System.Windows.Visibility]::Visible
+        $logoControl.Width = 88
+        $logoControl.Height = 56
+        $logoControl.InvalidateVisual()
+        Write-Log 'WOREX logo displayed in header.'
     } catch {
         Write-Log "Logo assignment failed: $($_.Exception.Message)"
     }
