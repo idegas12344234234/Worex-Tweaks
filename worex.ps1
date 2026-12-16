@@ -107,18 +107,26 @@ PowerShell: $($PSVersionTable.PSVersion)
         </ScrollViewer>
       </TabItem>
       <TabItem Header="Install">
-        <StackPanel Margin="16">
-          <TextBlock Text="Quick install" FontSize="22" FontWeight="Bold" Margin="0,0,0,10"/>
-          <TextBlock Text="Aplikacije se instaliraju preko Windows Package Manager-a (winget)." Foreground="#9CB2CF" Margin="0,0,0,12"/>
-          <WrapPanel>
-            <Button x:Name="InstallChrome" Content="INSTALL CHROME"/>
-            <Button x:Name="InstallDiscord" Content="INSTALL DISCORD"/>
-            <Button x:Name="InstallSteam" Content="INSTALL STEAM"/>
-            <Button x:Name="Install7zip" Content="INSTALL 7-ZIP"/>
-            <Button x:Name="InstallVlc" Content="INSTALL VLC"/>
+        <Grid Margin="16">
+          <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+          <StackPanel Grid.Row="0">
+            <TextBlock Text="Application manager" FontSize="22" FontWeight="Bold" Margin="0,0,0,8"/>
+            <TextBlock Text="Pretraži katalog, izaberi više aplikacija i instaliraj ih preko Windows Package Manager-a." Foreground="#9CB2CF" Margin="0,0,0,10"/>
+            <DockPanel Margin="0,0,0,8">
+              <ComboBox x:Name="InstallCategory" Width="190" Margin="0,0,8,0" Padding="6"/>
+              <TextBox x:Name="InstallSearch" MinWidth="250" Padding="8" Background="#101827" Foreground="#EAF2FF" BorderBrush="#29415F" VerticalContentAlignment="Center"/>
+            </DockPanel>
+          </StackPanel>
+          <TextBlock x:Name="InstallStatus" Grid.Row="1" Text="Učitavanje kataloga..." Foreground="#8FA9C9" Margin="0,0,0,8"/>
+          <Border Grid.Row="2" Background="#0D1420" BorderBrush="#1D2B40" BorderThickness="1" CornerRadius="6" Padding="8">
+            <ScrollViewer VerticalScrollBarVisibility="Auto"><StackPanel x:Name="AppsPanel"/></ScrollViewer>
+          </Border>
+          <WrapPanel Grid.Row="3" Margin="0,8,0,0">
+            <Button x:Name="InstallSelected" Content="INSTALL SELECTED"/>
+            <Button x:Name="UpgradeAll" Content="UPGRADE ALL"/>
+            <Button x:Name="OpenWingetApps" Content="INSTALLED APPS"/>
           </WrapPanel>
-          <TextBlock Text="Ako winget nije instaliran, ažuriraj App Installer kroz Microsoft Store." Foreground="#8FA9C9" Margin="5,14"/>
-        </StackPanel>
+        </Grid>
       </TabItem>
       <TabItem Header="Tweaks">
         <ScrollViewer VerticalScrollBarVisibility="Auto">
@@ -208,31 +216,102 @@ PowerShell: $($PSVersionTable.PSVersion)
 $reader = New-Object System.Xml.XmlNodeReader $xaml
 $window = [Windows.Markup.XamlReader]::Load($reader)
 
-$names = @('InfoText','RefreshInfo','InstallChrome','InstallDiscord','InstallSteam','Install7zip','InstallVlc','EnableGameMode','DisableGameDvr','FlushDns','HighPerformance','BalancedPlan','RestoreGameDvr','CreateRestore','RunSfc','RunDism','OpenWindowsUpdate','OpenInstalledApps','GamingMode','GamingPower','GamingXbox','GamingGraphics','NetworkFlushDns','NetworkInfo','NetworkPing','NetworkSettings','NetworkOutput','PrivacySettings','SecuritySettings','StartupSettings','LogBox')
+$names = @('InfoText','RefreshInfo','InstallCategory','InstallSearch','InstallStatus','AppsPanel','InstallSelected','UpgradeAll','OpenWingetApps','EnableGameMode','DisableGameDvr','FlushDns','HighPerformance','BalancedPlan','RestoreGameDvr','CreateRestore','RunSfc','RunDism','OpenWindowsUpdate','OpenInstalledApps','GamingMode','GamingPower','GamingXbox','GamingGraphics','NetworkFlushDns','NetworkInfo','NetworkPing','NetworkSettings','NetworkOutput','PrivacySettings','SecuritySettings','StartupSettings','LogBox')
 foreach ($name in $names) { Set-Variable -Name $name -Value $window.FindName($name) -Scope Script }
 $script:LogBox = $LogBox
 
 $RefreshInfo.Add_Click({ Refresh-SystemInfo; Write-Log 'System information refreshed.' })
 
-$packages = @{
-    InstallChrome = 'Google.Chrome'
-    InstallDiscord = 'Discord.Discord'
-    InstallSteam = 'Valve.Steam'
-    Install7zip = '7zip.7zip'
-    InstallVlc = 'VideoLAN.VLC'
+$script:AppCatalog = @(
+    @{ Name='Google Chrome'; Id='Google.Chrome'; Category='Browsers' },
+    @{ Name='Mozilla Firefox'; Id='Mozilla.Firefox'; Category='Browsers' },
+    @{ Name='Brave'; Id='Brave.Brave'; Category='Browsers' },
+    @{ Name='Opera'; Id='Opera.Opera'; Category='Browsers' },
+    @{ Name='Discord'; Id='Discord.Discord'; Category='Communication' },
+    @{ Name='Zoom'; Id='Zoom.Zoom'; Category='Communication' },
+    @{ Name='Telegram'; Id='Telegram.TelegramDesktop'; Category='Communication' },
+    @{ Name='WhatsApp'; Id='WhatsApp.WhatsApp'; Category='Communication' },
+    @{ Name='Steam'; Id='Valve.Steam'; Category='Gaming' },
+    @{ Name='Epic Games Launcher'; Id='EpicGames.EpicGamesLauncher'; Category='Gaming' },
+    @{ Name='EA app'; Id='ElectronicArts.EADesktop'; Category='Gaming' },
+    @{ Name='Ubisoft Connect'; Id='Ubisoft.Connect'; Category='Gaming' },
+    @{ Name='GOG Galaxy'; Id='GOG.Galaxy'; Category='Gaming' },
+    @{ Name='7-Zip'; Id='7zip.7zip'; Category='Utilities' },
+    @{ Name='Everything'; Id='voidtools.Everything'; Category='Utilities' },
+    @{ Name='PowerToys'; Id='Microsoft.PowerToys'; Category='Utilities' },
+    @{ Name='VLC'; Id='VideoLAN.VLC'; Category='Utilities' },
+    @{ Name='ShareX'; Id='ShareX.ShareX'; Category='Utilities' },
+    @{ Name='Visual Studio Code'; Id='Microsoft.VisualStudioCode'; Category='Development' },
+    @{ Name='Git'; Id='Git.Git'; Category='Development' },
+    @{ Name='Python 3.12'; Id='Python.Python.3.12'; Category='Development' },
+    @{ Name='Node.js LTS'; Id='OpenJS.NodeJS.LTS'; Category='Development' },
+    @{ Name='Docker Desktop'; Id='Docker.DockerDesktop'; Category='Development' },
+    @{ Name='OBS Studio'; Id='OBSProject.OBSStudio'; Category='Media & Design' },
+    @{ Name='GIMP'; Id='GIMP.GIMP'; Category='Media & Design' },
+    @{ Name='Blender'; Id='BlenderFoundation.Blender'; Category='Media & Design' },
+    @{ Name='Audacity'; Id='Audacity.Audacity'; Category='Media & Design' }
+)
+$script:AppCheckboxes = @()
+
+function Refresh-AppCatalog {
+    $script:AppsPanel.Children.Clear()
+    $query = [string]$script:InstallSearch.Text
+    $category = [string]$script:InstallCategory.SelectedItem
+    $visible = @($script:AppCatalog | Where-Object {
+        ($category -eq 'All categories' -or $_.Category -eq $category) -and
+        ($_.Name -like "*$query*" -or $_.Id -like "*$query*")
+    })
+    $script:AppCheckboxes = @()
+    foreach ($app in $visible) {
+        $cb = New-Object System.Windows.Controls.CheckBox
+        $cb.Content = "$($app.Name)  ($($app.Category))"
+        $cb.Tag = $app.Id
+        $cb.Foreground = [System.Windows.Media.Brushes]::White
+        $cb.Margin = '6,5,6,5'
+        $cb.FontSize = 13
+        $script:AppsPanel.Children.Add($cb) | Out-Null
+        $script:AppCheckboxes += $cb
+    }
+    $script:InstallStatus.Text = "$($visible.Count) aplikacija prikazano • Izaberi programe za instalaciju."
 }
-foreach ($entry in $packages.GetEnumerator()) {
-    $button = Get-Variable -Name $entry.Key -Scope Script -ValueOnly
-    $id = $entry.Value
-    $button.Add_Click({
-        $packageId = $id
-        Invoke-LoggedAction "Install $packageId" {
-            if (-not (Get-Command winget -ErrorAction SilentlyContinue)) { throw 'winget was not found. Install or update App Installer.' }
-            & winget install --id $packageId --exact --source winget --accept-package-agreements --accept-source-agreements
-            if ($LASTEXITCODE -ne 0) { throw "winget je završio sa kodom $LASTEXITCODE" }
-        }
-    }.GetNewClosure())
-}
+$script:InstallCategory.Items.Add('All categories') | Out-Null
+@('Browsers','Communication','Gaming','Utilities','Development','Media & Design') | ForEach-Object { $script:InstallCategory.Items.Add($_) | Out-Null }
+$script:InstallCategory.SelectedIndex = 0
+$script:InstallSearch.Add_TextChanged({ Refresh-AppCatalog })
+$script:InstallCategory.Add_SelectionChanged({ Refresh-AppCatalog })
+$script:InstallSelected.Add_Click({
+    $selected = @($script:AppCheckboxes | Where-Object { $_.IsChecked } | ForEach-Object { [string]$_.Tag })
+    if ($selected.Count -eq 0) {
+        [System.Windows.MessageBox]::Show('Prvo izaberi bar jednu aplikaciju.', 'WOREX TWEAKS', 'OK', 'Information') | Out-Null
+        return
+    }
+    if (-not (Get-Command winget -ErrorAction SilentlyContinue)) {
+        [System.Windows.MessageBox]::Show('winget nije pronađen. Ažuriraj App Installer iz Microsoft Store-a.', 'WOREX TWEAKS', 'OK', 'Error') | Out-Null
+        return
+    }
+    $answer = [System.Windows.MessageBox]::Show("Instalirati $($selected.Count) izabranih aplikacija?", 'Potvrda instalacije', 'YesNo', 'Question')
+    if ($answer -ne 'Yes') { return }
+    foreach ($packageId in $selected) {
+        $script:InstallStatus.Text = "Instaliranje: $packageId"
+        Write-Log "START: Install $packageId"
+        & winget install --id $packageId --exact --source winget --accept-package-agreements --accept-source-agreements
+        if ($LASTEXITCODE -eq 0) { Write-Log "SUCCESS: Install $packageId" }
+        else { Write-Log "ERROR: Install $packageId - exit code $LASTEXITCODE" }
+    }
+    $script:InstallStatus.Text = 'Završeno. Proveri Activity Log za rezultate.'
+    [System.Windows.MessageBox]::Show('Instalacioni red je završen. Pogledaj Activity Log za detalje.', 'WOREX TWEAKS', 'OK', 'Information') | Out-Null
+})
+$script:UpgradeAll.Add_Click({
+    if (-not (Get-Command winget -ErrorAction SilentlyContinue)) { throw 'winget nije pronađen. Ažuriraj App Installer.' }
+    $answer = [System.Windows.MessageBox]::Show('Pokrenuti winget upgrade --all? Pojedine aplikacije mogu zahtevati dodatnu potvrdu.', 'Potvrda ažuriranja', 'YesNo', 'Question')
+    if ($answer -ne 'Yes') { return }
+    Invoke-LoggedAction 'Upgrade all apps' {
+        & winget upgrade --all --accept-package-agreements --accept-source-agreements
+        if ($LASTEXITCODE -ne 0) { throw "winget je završio sa kodom $LASTEXITCODE" }
+    }
+})
+$script:OpenWingetApps.Add_Click({ Start-Process 'ms-settings:appsfeatures' })
+Refresh-AppCatalog
 
 $EnableGameMode.Add_Click({
     Invoke-LoggedAction 'Enable Game Mode' {
