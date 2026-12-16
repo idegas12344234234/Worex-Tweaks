@@ -63,40 +63,80 @@ PowerShell: $($PSVersionTable.PSVersion)
 [xml]$xaml = @'
 <Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="WOREX TWEAKS" Height="900" Width="1600" MinHeight="700" MinWidth="1150" WindowState="Maximized"
+        Title="WOREX TWEAKS" Height="1000" Width="1800" MinHeight="820" MinWidth="1350" WindowState="Maximized"
         WindowStartupLocation="CenterScreen" Background="#080B12" Foreground="#EAF2FF">
   <Window.Resources>
+    <SolidColorBrush x:Key="WorexPanel" Color="#101827"/>
+    <SolidColorBrush x:Key="WorexBorder" Color="#23344B"/>
     <Style TargetType="Button">
       <Setter Property="Background" Value="#087CFF"/>
       <Setter Property="Foreground" Value="White"/>
       <Setter Property="BorderThickness" Value="0"/>
-      <Setter Property="Padding" Value="14,9"/>
+      <Setter Property="Padding" Value="17,11"/>
       <Setter Property="Margin" Value="5"/>
       <Setter Property="FontWeight" Value="SemiBold"/>
+      <Setter Property="FontSize" Value="12"/>
       <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="Template">
+        <Setter.Value><ControlTemplate TargetType="Button">
+          <Border x:Name="ButtonBorder" Background="{TemplateBinding Background}" CornerRadius="7" Padding="{TemplateBinding Padding}">
+            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+          </Border>
+          <ControlTemplate.Triggers>
+            <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="ButtonBorder" Property="Background" Value="#2695FF"/></Trigger>
+            <Trigger Property="IsPressed" Value="True"><Setter TargetName="ButtonBorder" Property="Background" Value="#0565CF"/></Trigger>
+            <Trigger Property="IsEnabled" Value="False"><Setter TargetName="ButtonBorder" Property="Opacity" Value="0.45"/></Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate></Setter.Value>
+      </Setter>
     </Style>
     <Style TargetType="TabItem">
-      <Setter Property="Foreground" Value="#DDEBFF"/>
-      <Setter Property="Background" Value="#111827"/>
-      <Setter Property="Padding" Value="18,10"/>
-      <Setter Property="Margin" Value="3"/>
+      <Setter Property="Foreground" Value="#B8CBE3"/>
+      <Setter Property="Background" Value="#111B2B"/>
+      <Setter Property="Padding" Value="17,12"/>
+      <Setter Property="Margin" Value="3,3,3,7"/>
+      <Setter Property="FontWeight" Value="SemiBold"/>
+      <Setter Property="FontSize" Value="12"/>
+      <Setter Property="Template">
+        <Setter.Value><ControlTemplate TargetType="TabItem">
+          <Border x:Name="TabBorder" Background="{TemplateBinding Background}" BorderBrush="#26364D" BorderThickness="1" CornerRadius="7" Padding="{TemplateBinding Padding}">
+            <ContentPresenter ContentSource="Header" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+          </Border>
+          <ControlTemplate.Triggers>
+            <Trigger Property="IsSelected" Value="True"><Setter TargetName="TabBorder" Property="Background" Value="#12345A"/><Setter TargetName="TabBorder" Property="BorderBrush" Value="#168BFF"/><Setter Property="Foreground" Value="#FFFFFF"/></Trigger>
+            <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="TabBorder" Property="Background" Value="#1A2A40"/></Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate></Setter.Value>
+      </Setter>
+    </Style>
+    <Style TargetType="TextBox">
+      <Setter Property="Background" Value="#101827"/>
+      <Setter Property="Foreground" Value="#EAF2FF"/>
+      <Setter Property="BorderBrush" Value="#2B4260"/>
+      <Setter Property="Padding" Value="9"/>
+      <Setter Property="CaretBrush" Value="#168BFF"/>
+    </Style>
+    <Style TargetType="ComboBox">
+      <Setter Property="Background" Value="#101827"/>
+      <Setter Property="Foreground" Value="#EAF2FF"/>
+      <Setter Property="Padding" Value="7"/>
     </Style>
     <Style TargetType="TextBlock">
       <Setter Property="Foreground" Value="#EAF2FF"/>
     </Style>
   </Window.Resources>
-  <Grid Margin="18">
+  <Grid Margin="22">
     <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="125"/></Grid.RowDefinitions>
-    <Border Grid.Row="0" Background="#101827" CornerRadius="12" Padding="18" Margin="0,0,0,14">
+    <Border Grid.Row="0" Background="#101827" BorderBrush="#1B3452" BorderThickness="1" CornerRadius="14" Padding="22" Margin="0,0,0,16">
       <DockPanel>
         <StackPanel>
-          <TextBlock Text="WOREX TWEAKS" FontSize="27" FontWeight="Bold" Foreground="#168BFF"/>
-          <TextBlock Text="Windows utility • Gaming • Maintenance" Foreground="#8FA9C9" FontSize="12"/>
+          <TextBlock Text="WOREX TWEAKS" FontSize="31" FontWeight="Bold" Foreground="#168BFF"/>
+          <TextBlock Text="WINDOWS OPTIMIZATION  •  GAMING PERFORMANCE  •  SYSTEM TOOLS" Foreground="#8FA9C9" FontSize="12"/>
         </StackPanel>
-        <TextBlock DockPanel.Dock="Right" Text="POWERED BY WOREX" Foreground="#6483A8" VerticalAlignment="Center"/>
+        <TextBlock DockPanel.Dock="Right" Text="WOREX PERFORMANCE SUITE" Foreground="#6483A8" FontWeight="SemiBold" VerticalAlignment="Center"/>
       </DockPanel>
     </Border>
-    <TabControl Grid.Row="1" Background="#080B12" BorderBrush="#1D2B40">
+    <TabControl Grid.Row="1" Background="#080B12" BorderBrush="#1D2B40" Padding="5">
       <TabItem Header="Dashboard">
         <ScrollViewer VerticalScrollBarVisibility="Auto">
           <StackPanel Margin="16">
