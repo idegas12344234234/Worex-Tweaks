@@ -157,8 +157,8 @@ PowerShell: $($PSVersionTable.PSVersion)
             </DockPanel>
           </StackPanel>
           <TextBlock x:Name="TweakStatus" Grid.Row="1" Text="Učitavanje tweakova..." Foreground="#8FA9C9" Margin="0,0,0,8"/>
-          <Border Grid.Row="2" Background="#0D1420" BorderBrush="#1D2B40" BorderThickness="1" CornerRadius="6" Padding="8">
-            <ScrollViewer VerticalScrollBarVisibility="Auto"><StackPanel x:Name="TweaksPanel"/></ScrollViewer>
+          <Border Grid.Row="2" MinHeight="320" Background="#0D1420" BorderBrush="#1D2B40" BorderThickness="1" CornerRadius="6" Padding="8">
+            <ScrollViewer MinHeight="300" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"><StackPanel x:Name="TweaksPanel"/></ScrollViewer>
           </Border>
           <WrapPanel Grid.Row="3" Margin="0,8,0,0">
             <Button x:Name="ApplyTweaks" Content="APPLY SELECTED"/>
