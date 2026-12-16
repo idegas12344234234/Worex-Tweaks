@@ -393,8 +393,18 @@ function Refresh-TweakCatalog {
     }
     $script:TweakStatus.Text = "$($visible.Count) podešavanja • Backup lokacija: $script:TweakBackupFile"
 }
+function New-WorexAutomaticBackup {
+    param([string]$Reason = 'Before applying tweak')
+    $id = 'AUTO_' + (Get-Date -Format 'yyyyMMdd_HHmmss_fff')
+    $data = [pscustomobject]@{ Product='WOREX TWEAKS'; SchemaVersion=1; BackupId=$id; CreatedAt=(Get-Date).ToString('o'); Description=$Reason; RegistryValues=@(Get-WorexBackupSnapshot) }
+    $path = Join-Path $script:WorexBackupDir ($id + '.json')
+    $data | ConvertTo-Json -Depth 10 | Set-Content -LiteralPath $path -Encoding UTF8
+    Write-Log ('AUTOMATIC BACKUP created: ' + $path)
+    return $path
+}
 function Set-WorexTweak {
     param($Tweak)
+    $null = New-WorexAutomaticBackup -Reason ('Before applying: ' + $Tweak.Name)
     if (-not $script:TweakBackups.ContainsKey($Tweak.Id)) {
         $exists = $false
         $oldValue = $null
