@@ -221,6 +221,28 @@ PowerShell: $($PSVersionTable.PSVersion)
           </WrapPanel>
         </Grid>
       </TabItem>
+      <TabItem Header="Debloat">
+        <Grid Margin="16">
+          <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+          <StackPanel Grid.Row="0">
+            <TextBlock Text="Windows Debloat" FontSize="22" FontWeight="Bold" Margin="0,0,0,8"/>
+            <TextBlock Text="Pregled bezbedno uklonjivih ugrađenih aplikacija. WOREX ne dira Microsoft Store, Windows Security, framework pakete ili sistemske komponente." Foreground="#9CB2CF" TextWrapping="Wrap" Margin="0,0,0,10"/>
+            <WrapPanel>
+              <TextBox x:Name="DebloatSearch" Width="320" Margin="5" ToolTip="Pretraži aplikacije"/>
+              <Button x:Name="DebloatRefresh" Content="SCAN APPS"/>
+              <Button x:Name="DebloatSelectSafe" Content="SELECT SAFE APPS"/>
+            </WrapPanel>
+          </StackPanel>
+          <TextBlock x:Name="DebloatStatus" Grid.Row="1" Text="Klikni SCAN APPS za pregled." Foreground="#8FA9C9" Margin="5,0,5,8"/>
+          <Border Grid.Row="2" Background="#0D1420" BorderBrush="#1D2B40" BorderThickness="1" CornerRadius="6" Padding="8">
+            <ScrollViewer VerticalScrollBarVisibility="Auto"><StackPanel x:Name="DebloatPanel"/></ScrollViewer>
+          </Border>
+          <WrapPanel Grid.Row="3" Margin="0,8,0,0">
+            <Button x:Name="DebloatRemove" Content="REMOVE SELECTED APPS"/>
+            <Button x:Name="DebloatOpenSettings" Content="OPEN INSTALLED APPS"/>
+          </WrapPanel>
+        </Grid>
+      </TabItem>
       <TabItem Header="Tweaks">
         <ScrollViewer VerticalScrollBarVisibility="Auto">
           <StackPanel Margin="16">
@@ -613,6 +635,72 @@ $script:UndoTweaks.Add_Click({
 })
 Refresh-TweakCatalog
 
+# Debloat: conservative allow-list; removes only selected apps for the current user.
+$script:DebloatSafeApps = @(
+    @{ Name='Clipchamp'; Pattern='*Clipchamp*' },
+    @{ Name='Microsoft News'; Pattern='*BingNews*' },
+    @{ Name='Microsoft Weather'; Pattern='*BingWeather*' },
+    @{ Name='Get Help'; Pattern='*GetHelp*' },
+    @{ Name='Get Started'; Pattern='*Getstarted*' },
+    @{ Name='Microsoft Solitaire Collection'; Pattern='*SolitaireCollection*' },
+    @{ Name='Feedback Hub'; Pattern='*WindowsFeedbackHub*' },
+    @{ Name='Microsoft Teams (personal)'; Pattern='*MSTeams*' }
+)
+$script:DebloatChecks = @()
+function Refresh-DebloatApps {
+    $script:DebloatPanel.Children.Clear()
+    $script:DebloatChecks = @()
+    try {
+        $packages = @(Get-AppxPackage -ErrorAction Stop)
+        $query = [string]$script:DebloatSearch.Text
+        foreach ($safe in $script:DebloatSafeApps) {
+            $matches = @($packages | Where-Object { $_.Name -like $safe.Pattern })
+            foreach ($pkg in $matches) {
+                if ($query -and $safe.Name -notlike "*$query*" -and $pkg.Name -notlike "*$query*") { continue }
+                $cb = New-Object System.Windows.Controls.CheckBox
+                $cb.Content = "$($safe.Name)  —  $($pkg.Name)"
+                $cb.Tag = $pkg.PackageFullName
+                $cb.Foreground = [System.Windows.Media.Brushes]::White
+                $cb.Margin = '6,7,6,7'
+                $cb.FontSize = 13
+                $script:DebloatPanel.Children.Add($cb) | Out-Null
+                $script:DebloatChecks += $cb
+            }
+        }
+        $script:DebloatStatus.Text = "$($script:DebloatChecks.Count) prepoznatih opcionalnih aplikacija • uklanjanje važi samo za trenutnog korisnika."
+        Write-Log "Debloat scan completed. Candidates: $($script:DebloatChecks.Count)"
+    } catch {
+        $script:DebloatStatus.Text = "Skeniranje nije uspelo: $($_.Exception.Message)"
+        Write-Log "ERROR: Debloat scan - $($_.Exception.Message)"
+    }
+}
+$script:DebloatRefresh.Add_Click({ Refresh-DebloatApps })
+$script:DebloatSearch.Add_TextChanged({ Refresh-DebloatApps })
+$script:DebloatSelectSafe.Add_Click({ foreach ($cb in $script:DebloatChecks) { $cb.IsChecked = $true } })
+$script:DebloatOpenSettings.Add_Click({ Start-Process 'ms-settings:appsfeatures' })
+$script:DebloatRemove.Add_Click({
+    $selected = @($script:DebloatChecks | Where-Object { $_.IsChecked } | ForEach-Object { [string]$_.Tag })
+    if ($selected.Count -eq 0) {
+        [System.Windows.MessageBox]::Show('Izaberi aplikacije koje želiš da ukloniš.', 'WOREX TWEAKS', 'OK', 'Information') | Out-Null
+        return
+    }
+    $answer = [System.Windows.MessageBox]::Show("Ukloniti $($selected.Count) izabranih aplikacija samo za trenutnog korisnika? Sistemski i framework paketi nisu deo ove liste.", 'Potvrda Debloat', 'YesNo', 'Warning')
+    if ($answer -ne 'Yes') { return }
+    $backupPath = Join-Path $script:LogDir ('debloat-inventory-' + (Get-Date -Format 'yyyyMMdd-HHmmss') + '.json')
+    Get-AppxPackage | Select-Object Name,PackageFullName,PackageFamilyName,Version | ConvertTo-Json -Depth 4 | Set-Content -LiteralPath $backupPath -Encoding UTF8
+    Write-Log "Debloat inventory saved: $backupPath"
+    foreach ($fullName in $selected) {
+        try {
+            $pkg = Get-AppxPackage | Where-Object { $_.PackageFullName -eq $fullName } | Select-Object -First 1
+            if ($pkg) {
+                Remove-AppxPackage -Package $pkg.PackageFullName -ErrorAction Stop
+                Write-Log "SUCCESS: Removed Appx package $($pkg.Name) for current user"
+            }
+        } catch { Write-Log "ERROR: Debloat remove $fullName - $($_.Exception.Message)" }
+    }
+    Refresh-DebloatApps
+    [System.Windows.MessageBox]::Show("Debloat je završen. Inventar pre uklanjanja sačuvan je: $backupPath", 'WOREX TWEAKS', 'OK', 'Information') | Out-Null
+})
 $script:AppCatalog = @(
     @{ Name='Google Chrome'; Id='Google.Chrome'; Category='Browsers' },
     @{ Name='Mozilla Firefox'; Id='Mozilla.Firefox'; Category='Browsers' },
