@@ -406,14 +406,29 @@ PowerShell: $($PSVersionTable.PSVersion)
 $reader = New-Object System.Xml.XmlNodeReader $xaml
 $window = [Windows.Markup.XamlReader]::Load($reader)
 
-$names = @('InfoText','RefreshInfo','ServiceSearch','RefreshServices','ServiceStatus','ServicesPanel','AppxSearch','RefreshAppx','AppxStatus','AppxPanel','OpenAppsSettings','OpenUpdatePage','CheckWingetUpdates','OpenUpdateHistory','UpdateOutput','FixFlushDns','FixNetworkSettings','FixWindowsUpdate','FixSfc','FixDism','FixWinget','FixOutput','ScanHardware','HardwareOutput','CreateWorexBackup','RefreshWorexBackups','ExportWorexBackup','ImportWorexBackup','BackupStatus','BackupList','RestoreWorexBackup','OpenBackupFolder','TweakCategory','TweakPreset','TweakRefresh','TweakStatus','TweaksPanel','ApplyTweaks','UndoTweaks','InstallCategory','InstallSearch','InstallStatus','AppsPanel','InstallSelected','UpgradeAll','OpenWingetApps','EnableGameMode','DisableGameDvr','FlushDns','HighPerformance','BalancedPlan','RestoreGameDvr','CreateRestore','RunSfc','RunDism','OpenWindowsUpdate','OpenInstalledApps','GamingMode','GamingPower','GamingXbox','GamingGraphics','GamingScan','GamingOutput','NetworkFlushDns','NetworkInfo','NetworkPing','NetworkSettings','NetworkOutput','PrivacySettings','SecuritySettings','StartupSettings','LogBox')
-foreach ($name in $names) { Set-Variable -Name $name -Value $window.FindName($name) -Scope Script }
-# WPF TabItem content has its own namescope; resolve Debloat controls from the tab content.
-$script:DebloatTab = @($window.FindName('MainTabs').Items | Where-Object { $_.Header -eq 'Debloat' }) | Select-Object -First 1
-if ($script:DebloatTab -and $script:DebloatTab.Content) {
-    foreach ($name in @('DebloatSearch','DebloatRefresh','DebloatSelectSafe','DebloatStatus','DebloatPanel','DebloatRemove','DebloatOpenSettings')) {
-        Set-Variable -Name $name -Value $script:DebloatTab.Content.FindName($name) -Scope Script
+function Find-WorexNamedControl {
+    param([System.Windows.DependencyObject]$Root, [string]$Name)
+    if (-not $Root) { return $null }
+    if ($Root -is [System.Windows.FrameworkElement] -and $Root.Name -eq $Name) { return $Root }
+    $count = [System.Windows.Media.VisualTreeHelper]::GetChildrenCount($Root)
+    for ($i = 0; $i -lt $count; $i++) {
+        $found = Find-WorexNamedControl -Root ([System.Windows.Media.VisualTreeHelper]::GetChild($Root, $i)) -Name $Name
+        if ($found) { return $found }
     }
+    foreach ($child in [System.Windows.LogicalTreeHelper]::GetChildren($Root)) {
+        if ($child -is [System.Windows.DependencyObject]) {
+            $found = Find-WorexNamedControl -Root $child -Name $Name
+            if ($found) { return $found }
+        }
+    }
+    return $null
+}
+
+$names = @('InfoText','RefreshInfo','ServiceSearch','RefreshServices','ServiceStatus','ServicesPanel','AppxSearch','RefreshAppx','AppxStatus','AppxPanel','OpenAppsSettings','OpenUpdatePage','CheckWingetUpdates','OpenUpdateHistory','UpdateOutput','FixFlushDns','FixNetworkSettings','FixWindowsUpdate','FixSfc','FixDism','FixWinget','FixOutput','ScanHardware','HardwareOutput','CreateWorexBackup','RefreshWorexBackups','ExportWorexBackup','ImportWorexBackup','BackupStatus','BackupList','RestoreWorexBackup','OpenBackupFolder','TweakCategory','TweakPreset','TweakRefresh','TweakStatus','TweaksPanel','ApplyTweaks','UndoTweaks','InstallCategory','InstallSearch','InstallStatus','AppsPanel','InstallSelected','UpgradeAll','OpenWingetApps','EnableGameMode','DisableGameDvr','FlushDns','HighPerformance','BalancedPlan','RestoreGameDvr','CreateRestore','RunSfc','RunDism','OpenWindowsUpdate','OpenInstalledApps','GamingMode','GamingPower','GamingXbox','GamingGraphics','GamingScan','GamingOutput','NetworkFlushDns','NetworkInfo','NetworkPing','NetworkSettings','NetworkOutput','PrivacySettings','SecuritySettings','StartupSettings','LogBox','DebloatSearch','DebloatRefresh','DebloatSelectSafe','DebloatStatus','DebloatPanel','DebloatRemove','DebloatOpenSettings')
+foreach ($name in $names) {
+    $control = Find-WorexNamedControl -Root $window -Name $name
+    Set-Variable -Name $name -Value $control -Scope Script
+    if (-not $control) { throw "WOREX UI control not found: $name" }
 }
 $script:LogBox = $LogBox
 
