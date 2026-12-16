@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "packageManager": "winget",
   "categories": [
     {
@@ -20,6 +20,14 @@
         {
           "id": "Opera.Opera",
           "name": "Opera"
+        },
+        {
+          "id": "Vivaldi.Vivaldi",
+          "name": "Vivaldi"
+        },
+        {
+          "id": "TorProject.TorBrowser",
+          "name": "Tor Browser"
         }
       ]
     },
@@ -41,6 +49,14 @@
         {
           "id": "WhatsApp.WhatsApp",
           "name": "WhatsApp"
+        },
+        {
+          "id": "SlackTechnologies.Slack",
+          "name": "Slack"
+        },
+        {
+          "id": "Microsoft.Teams",
+          "name": "Microsoft Teams"
         }
       ]
     },
@@ -66,6 +82,18 @@
         {
           "id": "GOG.Galaxy",
           "name": "GOG Galaxy"
+        },
+        {
+          "id": "Battle net",
+          "name": "Battle.net"
+        },
+        {
+          "id": "Rockstar Games.Launcher",
+          "name": "Rockstar Games Launcher"
+        },
+        {
+          "id": "Overwolf.Overwolf",
+          "name": "Overwolf"
         }
       ]
     },
@@ -93,8 +121,16 @@
           "name": "ShareX"
         },
         {
-          "id": "voidtools.Everything",
-          "name": "Everything"
+          "id": "Microsoft.Sysinternals",
+          "name": "Sysinternals Suite"
+        },
+        {
+          "id": "BleachBit.BleachBit",
+          "name": "BleachBit"
+        },
+        {
+          "id": "Notepad++.Notepad++",
+          "name": "Notepad++"
         }
       ]
     },
@@ -120,6 +156,14 @@
         {
           "id": "Docker.DockerDesktop",
           "name": "Docker Desktop"
+        },
+        {
+          "id": "Microsoft.VisualStudio.2022.Community",
+          "name": "Visual Studio Community"
+        },
+        {
+          "id": "Postman.Postman",
+          "name": "Postman"
         }
       ]
     },
@@ -141,6 +185,39 @@
         {
           "id": "Audacity.Audacity",
           "name": "Audacity"
+        },
+        {
+          "id": "HandBrake.HandBrake",
+          "name": "HandBrake"
+        },
+        {
+          "id": "ShareX.ShareX",
+          "name": "ShareX"
+        },
+        {
+          "id": "Kdenlive.Kdenlive",
+          "name": "Kdenlive"
+        }
+      ]
+    },
+    {
+      "name": "Drivers & Hardware Tools",
+      "apps": [
+        {
+          "id": "TechPowerUp.GPU-Z",
+          "name": "GPU-Z"
+        },
+        {
+          "id": "CPUID.HWMonitor",
+          "name": "HWMonitor"
+        },
+        {
+          "id": "REALiX.HWiNFO",
+          "name": "HWiNFO"
+        },
+        {
+          "id": "CrystalDewWorld.CrystalDiskInfo",
+          "name": "CrystalDiskInfo"
         }
       ]
     }
