@@ -739,19 +739,32 @@ function Undo-WorexTweak {
 $script:TweakCategory.Items.Add('All categories') | Out-Null
 @('Gaming','Appearance','Explorer','Windows','Privacy','Performance','Security') | ForEach-Object { $script:TweakCategory.Items.Add($_) | Out-Null }
 $script:TweakCategory.SelectedIndex = 0
-@('Custom','Minimal','Standard','Advanced') | ForEach-Object { $script:TweakPreset.Items.Add($_) | Out-Null }
+@('Custom','Recommended','Minimal','Standard','Gaming','Privacy','Performance','Advanced') | ForEach-Object { $script:TweakPreset.Items.Add($_) | Out-Null }
 $script:TweakPreset.SelectedIndex = 0
 $script:TweakCategory.Add_SelectionChanged({ Refresh-TweakCatalog })
 $script:TweakRefresh.Add_Click({ Refresh-TweakCatalog })
 $script:TweakPreset.Add_SelectionChanged({
     $preset = [string]$script:TweakPreset.SelectedItem
+    $recommended = @('GameMode','ShowExtensions','TransparencyOff','DarkApps','DisableSearchHighlights','DisableAppSuggestions','DisableSoftLanding','DisableLockScreenTips')
+    $gaming = @('GameMode','GameDvrOff','GameDvrCaptureOff','MouseAccelOff','MouseTrailsOff')
+    $privacy = @('DisableLockScreenTips','DisableSoftLanding','DisableSubscribedContent','DisableAppSuggestions','DisableActivityHistory','DisableAppLaunchTracking','DisableFileSearchCloud','DisableClipboardHistory','DisableSearchHighlights')
+    $performance = @('DisableTaskbarAnimations','DisableWindowAnimations','MenuShowDelay','GameMode')
+    $minimal = @('GameMode','ShowExtensions','DarkApps')
+    $standard = @('GameMode','GameDvrOff','ShowExtensions','DarkApps','TransparencyOff','DisableSearchHighlights','DisableAppSuggestions','DisableSoftLanding','DisableLockScreenTips')
     foreach ($cb in $script:TweakCheckboxes) {
-        $cb.IsChecked = $false
         $item = $script:TweakCatalog | Where-Object { $_.Id -eq $cb.Tag } | Select-Object -First 1
-        if ($preset -eq 'Minimal' -and $item.Id -in @('ShowExtensions','DarkApps')) { $cb.IsChecked = $true }
-        if ($preset -eq 'Standard' -and $item.Id -in @('GameMode','ShowExtensions','TransparencyOff')) { $cb.IsChecked = $true }
-        if ($preset -eq 'Advanced' -and $item.Category -in @('Gaming','Appearance','Explorer','Privacy','Performance')) { $cb.IsChecked = $true }
+        $cb.IsChecked = $false
+        switch ($preset) {
+            'Recommended' { $cb.IsChecked = $item.Id -in $recommended }
+            'Minimal'     { $cb.IsChecked = $item.Id -in $minimal }
+            'Standard'    { $cb.IsChecked = $item.Id -in $standard }
+            'Gaming'      { $cb.IsChecked = $item.Id -in $gaming }
+            'Privacy'     { $cb.IsChecked = $item.Category -eq 'Privacy' }
+            'Performance' { $cb.IsChecked = $item.Id -in $performance }
+            'Advanced'    { $cb.IsChecked = ($item.Risk -eq 'Low' -and $item.Category -in @('Gaming','Appearance','Explorer','Windows','Privacy','Performance')) }
+        }
     }
+    if ($preset -ne 'Custom') { Write-Log "Tweak preset selected: $preset (review selections before applying)." }
 })
 $script:ApplyTweaks.Add_Click({
     $ids = @($script:TweakCheckboxes | Where-Object { $_.IsChecked } | ForEach-Object { [string]$_.Tag })
