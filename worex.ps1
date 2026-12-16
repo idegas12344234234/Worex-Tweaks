@@ -352,7 +352,18 @@ $script:TweakCatalog = @(
     @{ Id='MouseTrailsOff'; Name='Disable mouse pointer trails'; Category='Gaming'; Description='Isključuje tragove pokazivača miša.'; Risk='Low'; Path='HKCU:\Control Panel\Mouse'; NameValue='MouseTrails'; Kind='String'; Value='0' },
     @{ Id='GameDvrCaptureOff'; Name='Disable background game capture'; Category='Gaming'; Description='Isključuje pozadinsko Windows snimanje igara za trenutnog korisnika.'; Risk='Low'; Path='HKCU:\Software\Microsoft\Windows\CurrentVersion\GameDVR'; NameValue='AppCaptureEnabled'; Kind='DWord'; Value=0 },
     @{ Id='MenuShowDelay'; Name='Set menu show delay to 100 ms'; Category='Appearance'; Description='Smanjuje čekanje pri otvaranju Windows menija; subjektivna promena odziva.'; Risk='Low'; Path='HKCU:\Control Panel\Desktop'; NameValue='MenuShowDelay'; Kind='String'; Value='100' },
-    @{ Id='DisableAeroShake'; Name='Disable title bar window shake'; Category='Appearance'; Description='Sprečava minimizovanje drugih prozora kada se prozor protrese mišem.'; Risk='Low'; Path='HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced'; NameValue='DisallowShaking'; Kind='DWord'; Value=1 }
+    @{ Id='DisableAeroShake'; Name='Disable title bar window shake'; Category='Appearance'; Description='Sprečava minimizovanje drugih prozora kada se prozor protrese mišem.'; Risk='Low'; Path='HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced'; NameValue='DisallowShaking'; Kind='DWord'; Value=1 },
+    @{ Id='DisableLockScreenTips'; Name='Disable lock screen tips'; Category='Privacy'; Description='Isključuje Microsoft savete i promotivne poruke na zaključanom ekranu.'; Risk='Low'; Path='HKCU:\Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager'; NameValue='RotatingLockScreenOverlayEnabled'; Kind='DWord'; Value=0 },
+    @{ Id='DisableSoftLanding'; Name='Disable Windows welcome experience'; Category='Privacy'; Description='Isključuje automatske predloge i welcome experience poruke nakon ažuriranja.'; Risk='Low'; Path='HKCU:\Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager'; NameValue='SoftLandingEnabled'; Kind='DWord'; Value=0 },
+    @{ Id='DisableSubscribedContent'; Name='Disable suggested content'; Category='Privacy'; Description='Isključuje deo predloženog sadržaja u Windows podešavanjima i Start meniju.'; Risk='Low'; Path='HKCU:\Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager'; NameValue='SubscribedContent-338387Enabled'; Kind='DWord'; Value=0 },
+    @{ Id='DisableAppSuggestions'; Name='Disable Start menu app suggestions'; Category='Privacy'; Description='Isključuje predloge aplikacija u Start meniju za trenutnog korisnika.'; Risk='Low'; Path='HKCU:\Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager'; NameValue='SystemPaneSuggestionsEnabled'; Kind='DWord'; Value=0 },
+    @{ Id='DisableActivityHistory'; Name='Disable activity history publishing'; Category='Privacy'; Description='Isključuje objavljivanje aktivnosti ovog korisnika u Windows activity history.'; Risk='Low'; Path='HKCU:\Software\Microsoft\Windows\CurrentVersion\Privacy'; NameValue='PublishUserActivities'; Kind='DWord'; Value=0 },
+    @{ Id='DisableAppLaunchTracking'; Name='Disable app launch tracking'; Category='Privacy'; Description='Isključuje praćenje pokretanja aplikacija radi personalizacije Start menija.'; Risk='Low'; Path='HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced'; NameValue='Start_TrackProgs'; Kind='DWord'; Value=0 },
+    @{ Id='DisableFileSearchCloud'; Name='Limit cloud search in Windows'; Category='Privacy'; Description='Isključuje prikaz cloud sadržaja u Windows Search-u gde je podržano.'; Risk='Low'; Path='HKCU:\Software\Microsoft\Windows\CurrentVersion\Search'; NameValue='BingSearchEnabled'; Kind='DWord'; Value=0 },
+    @{ Id='DisableClipboardHistory'; Name='Disable clipboard history'; Category='Privacy'; Description='Isključuje čuvanje istorije clipboard-a za trenutnog korisnika.'; Risk='Low'; Path='HKCU:\Software\Microsoft\Clipboard'; NameValue='EnableClipboardHistory'; Kind='DWord'; Value=0 },
+    @{ Id='DisableTaskbarAnimations'; Name='Disable taskbar animations'; Category='Performance'; Description='Isključuje animacije taskbara; vizuelni efekat može biti manje gladak.'; Risk='Low'; Path='HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced'; NameValue='TaskbarAnimations'; Kind='DWord'; Value=0 },
+    @{ Id='DisableWindowAnimations'; Name='Disable window minimize and maximize animations'; Category='Performance'; Description='Isključuje animacije minimizovanja i maksimizovanja prozora.'; Risk='Low'; Path='HKCU:\Control Panel\Desktop\WindowMetrics'; NameValue='MinAnimate'; Kind='String'; Value='0' },
+    @{ Id='DisableThumbnailCache'; Name='Disable thumbnail cache'; Category='Explorer'; Description='Isključuje čuvanje thumbnail keša; može usporiti prikaz foldera sa slikama.'; Risk='Medium'; Path='HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced'; NameValue='DisableThumbnailCache'; Kind='DWord'; Value=1 }
 )
 $script:TweakBackupFile = Join-Path $script:LogDir 'tweak-backups.json'
 $script:TweakBackups = @{}
@@ -447,7 +458,7 @@ function Undo-WorexTweak {
     Write-Log "SUCCESS: Reverted tweak $($Tweak.Name)"
 }
 $script:TweakCategory.Items.Add('All categories') | Out-Null
-@('Gaming','Appearance','Explorer','Windows') | ForEach-Object { $script:TweakCategory.Items.Add($_) | Out-Null }
+@('Gaming','Appearance','Explorer','Windows','Privacy','Performance') | ForEach-Object { $script:TweakCategory.Items.Add($_) | Out-Null }
 $script:TweakCategory.SelectedIndex = 0
 @('Custom','Minimal','Standard','Advanced') | ForEach-Object { $script:TweakPreset.Items.Add($_) | Out-Null }
 $script:TweakPreset.SelectedIndex = 0
@@ -460,7 +471,7 @@ $script:TweakPreset.Add_SelectionChanged({
         $item = $script:TweakCatalog | Where-Object { $_.Id -eq $cb.Tag } | Select-Object -First 1
         if ($preset -eq 'Minimal' -and $item.Id -in @('ShowExtensions','DarkApps')) { $cb.IsChecked = $true }
         if ($preset -eq 'Standard' -and $item.Id -in @('GameMode','ShowExtensions','TransparencyOff')) { $cb.IsChecked = $true }
-        if ($preset -eq 'Advanced' -and $item.Category -in @('Gaming','Appearance','Explorer')) { $cb.IsChecked = $true }
+        if ($preset -eq 'Advanced' -and $item.Category -in @('Gaming','Appearance','Explorer','Privacy','Performance')) { $cb.IsChecked = $true }
     }
 })
 $script:ApplyTweaks.Add_Click({
