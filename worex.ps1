@@ -190,7 +190,7 @@ foreach ($entry in $packages.GetEnumerator()) {
     $button.Add_Click({
         $packageId = $id
         Invoke-LoggedAction "Install $packageId" {
-            if (-not (Get-Command winget -ErrorAction SilentlyContinue)) { throw 'winget nije pronađen. Instaliraj/azuriraj App Installer.' }
+            if (-not (Get-Command winget -ErrorAction SilentlyContinue)) { throw 'winget was not found. Install or update App Installer.' }
             & winget install --id $packageId --exact --source winget --accept-package-agreements --accept-source-agreements
             if ($LASTEXITCODE -ne 0) { throw "winget je završio sa kodom $LASTEXITCODE" }
         }
