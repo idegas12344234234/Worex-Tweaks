@@ -406,8 +406,15 @@ PowerShell: $($PSVersionTable.PSVersion)
 $reader = New-Object System.Xml.XmlNodeReader $xaml
 $window = [Windows.Markup.XamlReader]::Load($reader)
 
-$names = @('DebloatSearch','DebloatRefresh','DebloatSelectSafe','DebloatStatus','DebloatPanel','DebloatRemove','DebloatOpenSettings','InfoText','RefreshInfo','ServiceSearch','RefreshServices','ServiceStatus','ServicesPanel','AppxSearch','RefreshAppx','AppxStatus','AppxPanel','OpenAppsSettings','OpenUpdatePage','CheckWingetUpdates','OpenUpdateHistory','UpdateOutput','FixFlushDns','FixNetworkSettings','FixWindowsUpdate','FixSfc','FixDism','FixWinget','FixOutput','ScanHardware','HardwareOutput','CreateWorexBackup','RefreshWorexBackups','ExportWorexBackup','ImportWorexBackup','BackupStatus','BackupList','RestoreWorexBackup','OpenBackupFolder','TweakCategory','TweakPreset','TweakRefresh','TweakStatus','TweaksPanel','ApplyTweaks','UndoTweaks','InstallCategory','InstallSearch','InstallStatus','AppsPanel','InstallSelected','UpgradeAll','OpenWingetApps','EnableGameMode','DisableGameDvr','FlushDns','HighPerformance','BalancedPlan','RestoreGameDvr','CreateRestore','RunSfc','RunDism','OpenWindowsUpdate','OpenInstalledApps','GamingMode','GamingPower','GamingXbox','GamingGraphics','GamingScan','GamingOutput','NetworkFlushDns','NetworkInfo','NetworkPing','NetworkSettings','NetworkOutput','PrivacySettings','SecuritySettings','StartupSettings','LogBox')
+$names = @('InfoText','RefreshInfo','ServiceSearch','RefreshServices','ServiceStatus','ServicesPanel','AppxSearch','RefreshAppx','AppxStatus','AppxPanel','OpenAppsSettings','OpenUpdatePage','CheckWingetUpdates','OpenUpdateHistory','UpdateOutput','FixFlushDns','FixNetworkSettings','FixWindowsUpdate','FixSfc','FixDism','FixWinget','FixOutput','ScanHardware','HardwareOutput','CreateWorexBackup','RefreshWorexBackups','ExportWorexBackup','ImportWorexBackup','BackupStatus','BackupList','RestoreWorexBackup','OpenBackupFolder','TweakCategory','TweakPreset','TweakRefresh','TweakStatus','TweaksPanel','ApplyTweaks','UndoTweaks','InstallCategory','InstallSearch','InstallStatus','AppsPanel','InstallSelected','UpgradeAll','OpenWingetApps','EnableGameMode','DisableGameDvr','FlushDns','HighPerformance','BalancedPlan','RestoreGameDvr','CreateRestore','RunSfc','RunDism','OpenWindowsUpdate','OpenInstalledApps','GamingMode','GamingPower','GamingXbox','GamingGraphics','GamingScan','GamingOutput','NetworkFlushDns','NetworkInfo','NetworkPing','NetworkSettings','NetworkOutput','PrivacySettings','SecuritySettings','StartupSettings','LogBox')
 foreach ($name in $names) { Set-Variable -Name $name -Value $window.FindName($name) -Scope Script }
+# WPF TabItem content has its own namescope; resolve Debloat controls from the tab content.
+$script:DebloatTab = @($window.FindName('MainTabs').Items | Where-Object { $_.Header -eq 'Debloat' }) | Select-Object -First 1
+if ($script:DebloatTab -and $script:DebloatTab.Content) {
+    foreach ($name in @('DebloatSearch','DebloatRefresh','DebloatSelectSafe','DebloatStatus','DebloatPanel','DebloatRemove','DebloatOpenSettings')) {
+        Set-Variable -Name $name -Value $script:DebloatTab.Content.FindName($name) -Scope Script
+    }
+}
 $script:LogBox = $LogBox
 
 $RefreshInfo.Add_Click({ Refresh-SystemInfo; Write-Log 'System information refreshed.' })
