@@ -426,9 +426,10 @@ function Find-WorexNamedControl {
 
 $names = @('InfoText','RefreshInfo','ServiceSearch','RefreshServices','ServiceStatus','ServicesPanel','AppxSearch','RefreshAppx','AppxStatus','AppxPanel','OpenAppsSettings','OpenUpdatePage','CheckWingetUpdates','OpenUpdateHistory','UpdateOutput','FixFlushDns','FixNetworkSettings','FixWindowsUpdate','FixSfc','FixDism','FixWinget','FixOutput','ScanHardware','HardwareOutput','CreateWorexBackup','RefreshWorexBackups','ExportWorexBackup','ImportWorexBackup','BackupStatus','BackupList','RestoreWorexBackup','OpenBackupFolder','TweakCategory','TweakPreset','TweakRefresh','TweakStatus','TweaksPanel','ApplyTweaks','UndoTweaks','InstallCategory','InstallSearch','InstallStatus','AppsPanel','InstallSelected','UpgradeAll','OpenWingetApps','EnableGameMode','DisableGameDvr','FlushDns','HighPerformance','BalancedPlan','RestoreGameDvr','CreateRestore','RunSfc','RunDism','OpenWindowsUpdate','OpenInstalledApps','GamingMode','GamingPower','GamingXbox','GamingGraphics','GamingScan','GamingOutput','NetworkFlushDns','NetworkInfo','NetworkPing','NetworkSettings','NetworkOutput','PrivacySettings','SecuritySettings','StartupSettings','LogBox','DebloatSearch','DebloatRefresh','DebloatSelectSafe','DebloatStatus','DebloatPanel','DebloatRemove','DebloatOpenSettings')
 foreach ($name in $names) {
-    $control = Find-WorexNamedControl -Root $window -Name $name
+    $control = $window.FindName($name)
+    if (-not $control) { $control = Find-WorexNamedControl -Root $window -Name $name }
     Set-Variable -Name $name -Value $control -Scope Script
-    if (-not $control) { throw "WOREX UI control not found: $name" }
+    if (-not $control) { Write-Warning "Optional WOREX UI control not found: $name" }
 }
 $script:LogBox = $LogBox
 
