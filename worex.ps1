@@ -289,8 +289,11 @@ PowerShell: $($PSVersionTable.PSVersion)
           </Border>
           <WrapPanel Grid.Row="3" Margin="0,8,0,0">
             <Button x:Name="InstallSelected" Content="INSTALL SELECTED"/>
+            <Button x:Name="UpgradeSelected" Content="UPGRADE SELECTED"/>
+            <Button x:Name="UninstallSelected" Content="UNINSTALL SELECTED"/>
             <Button x:Name="UpgradeAll" Content="UPGRADE ALL"/>
-            <Button x:Name="OpenWingetApps" Content="INSTALLED APPS"/>
+            <Button x:Name="RefreshInstalledApps" Content="REFRESH INSTALLED"/>
+            <Button x:Name="OpenWingetApps" Content="WINDOWS APP SETTINGS"/>
           </WrapPanel>
         </Grid>
       </TabItem>
@@ -494,7 +497,7 @@ function Find-WorexNamedControl {
     return $null
 }
 
-$names = @('StartupPanel','StartupStatus','RefreshStartup','OpenStartupSettings','CpuUsageText','CpuUsageBar','RamUsageText','RamUsageBar','GpuUsageText','GpuUsageBar','PingMonitorText','ThermalMonitorText','InfoText','RefreshInfo','ServiceSearch','RefreshServices','ServiceStatus','ServicesPanel','AppxSearch','RefreshAppx','AppxStatus','AppxPanel','OpenAppsSettings','OpenUpdatePage','CheckWingetUpdates','OpenUpdateHistory','UpdateOutput','FixFlushDns','FixNetworkSettings','FixWindowsUpdate','FixSfc','FixDism','FixWinget','FixOutput','ScanHardware','HardwareOutput','CreateWorexBackup','RefreshWorexBackups','ExportWorexBackup','ImportWorexBackup','BackupStatus','BackupList','RestoreWorexBackup','OpenBackupFolder','TweakCategory','TweakPreset','TweakRefresh','TweakStatus','TweaksPanel','ApplyTweaks','UndoTweaks','InstallCategory','InstallSearch','InstallStatus','AppsPanel','InstallSelected','UpgradeAll','OpenWingetApps','EnableGameMode','DisableGameDvr','FlushDns','HighPerformance','BalancedPlan','RestoreGameDvr','CreateRestore','RunSfc','RunDism','OpenWindowsUpdate','OpenInstalledApps','GamingMode','GamingPower','GamingXbox','GamingGraphics','GamingScan','GamingOutput','NetworkFlushDns','NetworkInfo','NetworkPing','NetworkSettings','NetworkOutput','PrivacySettings','SecuritySettings','StartupSettings','LogBox','DebloatSearch','DebloatRefresh','DebloatSelectSafe','DebloatStatus','DebloatPanel','DebloatRemove','DebloatOpenSettings')
+$names = @('StartupPanel','StartupStatus','RefreshStartup','OpenStartupSettings','CpuUsageText','CpuUsageBar','RamUsageText','RamUsageBar','GpuUsageText','GpuUsageBar','PingMonitorText','ThermalMonitorText','InfoText','RefreshInfo','ServiceSearch','RefreshServices','ServiceStatus','ServicesPanel','AppxSearch','RefreshAppx','AppxStatus','AppxPanel','OpenAppsSettings','OpenUpdatePage','CheckWingetUpdates','OpenUpdateHistory','UpdateOutput','FixFlushDns','FixNetworkSettings','FixWindowsUpdate','FixSfc','FixDism','FixWinget','FixOutput','ScanHardware','HardwareOutput','CreateWorexBackup','RefreshWorexBackups','ExportWorexBackup','ImportWorexBackup','BackupStatus','BackupList','RestoreWorexBackup','OpenBackupFolder','TweakCategory','TweakPreset','TweakRefresh','TweakStatus','TweaksPanel','ApplyTweaks','UndoTweaks','InstallCategory','InstallSearch','InstallStatus','AppsPanel','InstallSelected','UpgradeSelected','UninstallSelected','UpgradeAll','RefreshInstalledApps','OpenWingetApps','EnableGameMode','DisableGameDvr','FlushDns','HighPerformance','BalancedPlan','RestoreGameDvr','CreateRestore','RunSfc','RunDism','OpenWindowsUpdate','OpenInstalledApps','GamingMode','GamingPower','GamingXbox','GamingGraphics','GamingScan','GamingOutput','NetworkFlushDns','NetworkInfo','NetworkPing','NetworkSettings','NetworkOutput','PrivacySettings','SecuritySettings','StartupSettings','LogBox','DebloatSearch','DebloatRefresh','DebloatSelectSafe','DebloatStatus','DebloatPanel','DebloatRemove','DebloatOpenSettings')
 foreach ($name in $names) {
     $control = $window.FindName($name)
     if (-not $control) { $control = Find-WorexNamedControl -Root $window -Name $name }
@@ -886,6 +889,40 @@ $script:UpgradeAll.Add_Click({
         & winget upgrade --all --accept-package-agreements --accept-source-agreements
         if ($LASTEXITCODE -ne 0) { throw "winget je završio sa kodom $LASTEXITCODE" }
     }
+})
+$script:UpgradeSelected.Add_Click({
+    $selected = @($script:AppCheckboxes | Where-Object { $_.IsChecked } | ForEach-Object { [string]$_.Tag })
+    if ($selected.Count -eq 0) { [System.Windows.MessageBox]::Show('Prvo izaberi aplikacije za ažuriranje.','WOREX TWEAKS','OK','Information') | Out-Null; return }
+    if (-not (Get-Command winget -ErrorAction SilentlyContinue)) { [System.Windows.MessageBox]::Show('winget nije pronađen.','WOREX TWEAKS','OK','Error') | Out-Null; return }
+    $answer = [System.Windows.MessageBox]::Show("Pokušati ažuriranje $($selected.Count) izabranih aplikacija? Winget će preskočiti pakete bez dostupnog update-a.",'Potvrda ažuriranja','YesNo','Question')
+    if ($answer -ne 'Yes') { return }
+    foreach ($id in $selected) {
+        $script:InstallStatus.Text = "Ažuriranje: $id"
+        Write-Log "START: Upgrade $id"
+        & winget upgrade --id $id --exact --accept-package-agreements --accept-source-agreements --disable-interactivity
+        if ($LASTEXITCODE -eq 0) { Write-Log "SUCCESS: Upgrade $id" } else { Write-Log "INFO: Upgrade $id returned $LASTEXITCODE (possibly no update available)" }
+    }
+    $script:InstallStatus.Text = 'Ažuriranje izabranih aplikacija završeno. Pogledaj Activity Log.'
+})
+$script:UninstallSelected.Add_Click({
+    $selected = @($script:AppCheckboxes | Where-Object { $_.IsChecked } | ForEach-Object { [string]$_.Tag })
+    if ($selected.Count -eq 0) { [System.Windows.MessageBox]::Show('Prvo izaberi aplikacije za uklanjanje.','WOREX TWEAKS','OK','Information') | Out-Null; return }
+    if (-not (Get-Command winget -ErrorAction SilentlyContinue)) { [System.Windows.MessageBox]::Show('winget nije pronađen.','WOREX TWEAKS','OK','Error') | Out-Null; return }
+    $answer = [System.Windows.MessageBox]::Show("Ukloniti $($selected.Count) izabranih paketa? Ova radnja će pokrenuti deinstalaciju.",'Potvrda deinstalacije','YesNo','Warning')
+    if ($answer -ne 'Yes') { return }
+    foreach ($id in $selected) {
+        $script:InstallStatus.Text = "Uklanjanje: $id"
+        Write-Log "START: Uninstall $id"
+        & winget uninstall --id $id --exact --accept-source-agreements --disable-interactivity
+        if ($LASTEXITCODE -eq 0) { Write-Log "SUCCESS: Uninstall $id" } else { Write-Log "ERROR: Uninstall $id - exit code $LASTEXITCODE" }
+    }
+    $script:InstallStatus.Text = 'Deinstalacija završena. Pogledaj Activity Log.'
+})
+$script:RefreshInstalledApps.Add_Click({
+    if (-not (Get-Command winget -ErrorAction SilentlyContinue)) { $script:InstallStatus.Text = 'winget nije pronađen.'; return }
+    $script:InstallStatus.Text = 'Osvežavam listu instaliranih aplikacija...'
+    & winget list --disable-interactivity
+    $script:InstallStatus.Text = 'Lista instaliranih aplikacija prikazana u PowerShell/Activity Log izlazu.'
 })
 $script:OpenWingetApps.Add_Click({ Start-Process 'ms-settings:appsfeatures' })
 Refresh-AppCatalog
