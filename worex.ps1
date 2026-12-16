@@ -190,7 +190,7 @@ PowerShell: $($PSVersionTable.PSVersion)
                 <StackPanel><TextBlock Text="PRIVACY &amp; SECURITY" Foreground="#8FA9C9" FontSize="10" FontWeight="Bold"/><TextBlock Text="PROTECTED" Foreground="#35D49A" FontSize="22" FontWeight="Bold" Margin="0,8,0,2"/><TextBlock Text="No silent security changes" Foreground="#91A9C7" FontSize="11"/></StackPanel>
               </Border>
             </Grid>
-            <Grid Grid.Row="2" Grid.Row="1" Margin="0,0,0,18">
+            <Grid Grid.Row="1" Margin="0,0,0,18">
               <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
               <Grid.ColumnDefinitions><ColumnDefinition Width="1.55*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
               <Border Grid.Row="0" Grid.ColumnSpan="2" Background="#111D30" BorderBrush="#24466D" BorderThickness="1" CornerRadius="12" Padding="16" Margin="0,0,0,12">
@@ -364,6 +364,21 @@ PowerShell: $($PSVersionTable.PSVersion)
           </WrapPanel>
         </StackPanel>
       </TabItem>
+      <TabItem Header="Startup Manager">
+        <Grid Margin="16">
+          <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+          <StackPanel Grid.Row="0">
+            <TextBlock Text="Startup Manager" FontSize="23" FontWeight="Bold" Foreground="#2695FF" Margin="0,0,0,8"/>
+            <TextBlock Text="Pregled aplikacija koje se pokreću uz Windows. Za bezbedno upravljanje koristi Windows Startup Settings." Foreground="#9CB2CF" TextWrapping="Wrap" Margin="0,0,0,12"/>
+            <WrapPanel><Button x:Name="RefreshStartup" Content="REFRESH STARTUP LIST"/><Button x:Name="OpenStartupSettings" Content="MANAGE IN WINDOWS SETTINGS"/></WrapPanel>
+          </StackPanel>
+          <TextBlock x:Name="StartupStatus" Grid.Row="1" Text="Učitavanje startup aplikacija..." Foreground="#8FA9C9" Margin="0,4,0,10"/>
+          <Border Grid.Row="2" Background="#0D1420" BorderBrush="#1D2B40" BorderThickness="1" CornerRadius="8" Padding="10">
+            <ScrollViewer VerticalScrollBarVisibility="Auto"><StackPanel x:Name="StartupPanel"/></ScrollViewer>
+          </Border>
+          <TextBlock Grid.Row="3" Text="Napomena: WOREX prikazuje inventar bez menjanja startup unosa. Windows Settings omogućava upravljanje." Foreground="#8FA9C9" TextWrapping="Wrap" Margin="0,10,0,0"/>
+        </Grid>
+      </TabItem>
       <TabItem Header="Services">
         <Grid Margin="14"><Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
           <StackPanel Grid.Row="0"><TextBlock Text="Windows Services Manager" FontSize="22" FontWeight="Bold" Margin="0,0,0,8"/>
@@ -450,7 +465,7 @@ function Find-WorexNamedControl {
     return $null
 }
 
-$names = @('CpuUsageText','CpuUsageBar','RamUsageText','RamUsageBar','GpuUsageText','GpuUsageBar','InfoText','RefreshInfo','ServiceSearch','RefreshServices','ServiceStatus','ServicesPanel','AppxSearch','RefreshAppx','AppxStatus','AppxPanel','OpenAppsSettings','OpenUpdatePage','CheckWingetUpdates','OpenUpdateHistory','UpdateOutput','FixFlushDns','FixNetworkSettings','FixWindowsUpdate','FixSfc','FixDism','FixWinget','FixOutput','ScanHardware','HardwareOutput','CreateWorexBackup','RefreshWorexBackups','ExportWorexBackup','ImportWorexBackup','BackupStatus','BackupList','RestoreWorexBackup','OpenBackupFolder','TweakCategory','TweakPreset','TweakRefresh','TweakStatus','TweaksPanel','ApplyTweaks','UndoTweaks','InstallCategory','InstallSearch','InstallStatus','AppsPanel','InstallSelected','UpgradeAll','OpenWingetApps','EnableGameMode','DisableGameDvr','FlushDns','HighPerformance','BalancedPlan','RestoreGameDvr','CreateRestore','RunSfc','RunDism','OpenWindowsUpdate','OpenInstalledApps','GamingMode','GamingPower','GamingXbox','GamingGraphics','GamingScan','GamingOutput','NetworkFlushDns','NetworkInfo','NetworkPing','NetworkSettings','NetworkOutput','PrivacySettings','SecuritySettings','StartupSettings','LogBox','DebloatSearch','DebloatRefresh','DebloatSelectSafe','DebloatStatus','DebloatPanel','DebloatRemove','DebloatOpenSettings')
+$names = @('StartupPanel','StartupStatus','RefreshStartup','OpenStartupSettings','CpuUsageText','CpuUsageBar','RamUsageText','RamUsageBar','GpuUsageText','GpuUsageBar','InfoText','RefreshInfo','ServiceSearch','RefreshServices','ServiceStatus','ServicesPanel','AppxSearch','RefreshAppx','AppxStatus','AppxPanel','OpenAppsSettings','OpenUpdatePage','CheckWingetUpdates','OpenUpdateHistory','UpdateOutput','FixFlushDns','FixNetworkSettings','FixWindowsUpdate','FixSfc','FixDism','FixWinget','FixOutput','ScanHardware','HardwareOutput','CreateWorexBackup','RefreshWorexBackups','ExportWorexBackup','ImportWorexBackup','BackupStatus','BackupList','RestoreWorexBackup','OpenBackupFolder','TweakCategory','TweakPreset','TweakRefresh','TweakStatus','TweaksPanel','ApplyTweaks','UndoTweaks','InstallCategory','InstallSearch','InstallStatus','AppsPanel','InstallSelected','UpgradeAll','OpenWingetApps','EnableGameMode','DisableGameDvr','FlushDns','HighPerformance','BalancedPlan','RestoreGameDvr','CreateRestore','RunSfc','RunDism','OpenWindowsUpdate','OpenInstalledApps','GamingMode','GamingPower','GamingXbox','GamingGraphics','GamingScan','GamingOutput','NetworkFlushDns','NetworkInfo','NetworkPing','NetworkSettings','NetworkOutput','PrivacySettings','SecuritySettings','StartupSettings','LogBox','DebloatSearch','DebloatRefresh','DebloatSelectSafe','DebloatStatus','DebloatPanel','DebloatRemove','DebloatOpenSettings')
 foreach ($name in $names) {
     $control = $window.FindName($name)
     if (-not $control) { $control = Find-WorexNamedControl -Root $window -Name $name }
@@ -953,8 +968,67 @@ $PrivacySettings.Add_Click({ Start-Process 'ms-settings:privacy' })
 $SecuritySettings.Add_Click({ Start-Process 'windowsdefender:' })
 $StartupSettings.Add_Click({ Start-Process 'ms-settings:startupapps' })
 
+function Refresh-StartupInventory {
+    if (-not $script:StartupPanel) { return }
+    $script:StartupPanel.Children.Clear()
+    $items = @()
+    $runPaths = @(
+        'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run',
+        'HKLM:\Software\Microsoft\Windows\CurrentVersion\Run',
+        'HKLM:\Software\WOW6432Node\Microsoft\Windows\CurrentVersion\Run'
+    )
+    foreach ($path in $runPaths) {
+        if (Test-Path $path) {
+            $props = Get-ItemProperty -Path $path -ErrorAction SilentlyContinue
+            foreach ($prop in $props.PSObject.Properties) {
+                if ($prop.Name -notlike 'PS*') {
+                    $items += [pscustomobject]@{ Name=$prop.Name; Command=[string]$prop.Value; Source=$path }
+                }
+            }
+        }
+    }
+    $startupFolders = @([Environment]::GetFolderPath('Startup'),[Environment]::GetFolderPath('CommonStartup')) | Select-Object -Unique
+    foreach ($folder in $startupFolders) {
+        if (Test-Path $folder) {
+            Get-ChildItem -LiteralPath $folder -Force -ErrorAction SilentlyContinue | ForEach-Object {
+                $items += [pscustomobject]@{ Name=$_.Name; Command=$_.FullName; Source='Startup folder' }
+            }
+        }
+    }
+    foreach ($item in ($items | Sort-Object Name -Unique)) {
+        $card = New-Object System.Windows.Controls.Border
+        $card.Background = [System.Windows.Media.BrushConverter]::new().ConvertFromString('#101C2D')
+        $card.BorderBrush = [System.Windows.Media.BrushConverter]::new().ConvertFromString('#263F5D')
+        $card.BorderThickness = '1'
+        $card.CornerRadius = '7'
+        $card.Padding = '10'
+        $card.Margin = '3,3,3,6'
+        $stack = New-Object System.Windows.Controls.StackPanel
+        $name = New-Object System.Windows.Controls.TextBlock
+        $name.Text = [string]$item.Name
+        $name.FontWeight = 'SemiBold'
+        $name.Foreground = [System.Windows.Media.Brushes]::White
+        $detail = New-Object System.Windows.Controls.TextBlock
+        $detail.Text = [string]$item.Command + [Environment]::NewLine + 'Source: ' + [string]$item.Source
+        $detail.TextWrapping = 'Wrap'
+        $detail.Foreground = [System.Windows.Media.Brushes]::LightSteelBlue
+        $detail.FontSize = 11
+        $detail.Margin = '0,4,0,0'
+        $stack.Children.Add($name) | Out-Null
+        $stack.Children.Add($detail) | Out-Null
+        $card.Child = $stack
+        $script:StartupPanel.Children.Add($card) | Out-Null
+    }
+    if ($script:StartupStatus) { $script:StartupStatus.Text = "$($items.Count) startup stavki pronađeno • Run registri i Startup folderi." }
+    Write-Log "Startup inventory refreshed. Entries: $($items.Count)"
+}
+if ($script:RefreshStartup) { $script:RefreshStartup.Add_Click({ Refresh-StartupInventory }) }
+if ($script:OpenStartupSettings) { $script:OpenStartupSettings.Add_Click({ Start-Process 'ms-settings:startupapps' }) }
+
+
 
 Refresh-SystemInfo
+Refresh-StartupInventory
 Update-WorexPerformance
 $script:WorexPerfTimer = New-Object System.Windows.Threading.DispatcherTimer
 $script:WorexPerfTimer.Interval = [TimeSpan]::FromSeconds(2)
