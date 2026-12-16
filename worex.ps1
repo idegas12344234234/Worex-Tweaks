@@ -144,6 +144,28 @@ PowerShell: $($PSVersionTable.PSVersion)
           </StackPanel>
         </ScrollViewer>
       </TabItem>
+      <TabItem Header="Tweak Explorer">
+        <Grid Margin="14">
+          <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+          <StackPanel Grid.Row="0">
+            <TextBlock Text="Tweak Explorer" FontSize="22" FontWeight="Bold" Margin="0,0,0,8"/>
+            <TextBlock Text="Izaberi podešavanja, pročitaj opis i proveri rizik pre primene. Podržane izmene čuvaju prethodno stanje radi vraćanja." Foreground="#9CB2CF" TextWrapping="Wrap" Margin="0,0,0,10"/>
+            <DockPanel Margin="0,0,0,8">
+              <ComboBox x:Name="TweakCategory" Width="180" Margin="0,0,8,0" Padding="6"/>
+              <ComboBox x:Name="TweakPreset" Width="150" Margin="0,0,8,0" Padding="6"/>
+              <Button x:Name="TweakRefresh" Content="REFRESH STATUS"/>
+            </DockPanel>
+          </StackPanel>
+          <TextBlock x:Name="TweakStatus" Grid.Row="1" Text="Učitavanje tweakova..." Foreground="#8FA9C9" Margin="0,0,0,8"/>
+          <Border Grid.Row="2" Background="#0D1420" BorderBrush="#1D2B40" BorderThickness="1" CornerRadius="6" Padding="8">
+            <ScrollViewer VerticalScrollBarVisibility="Auto"><StackPanel x:Name="TweaksPanel"/></ScrollViewer>
+          </Border>
+          <WrapPanel Grid.Row="3" Margin="0,8,0,0">
+            <Button x:Name="ApplyTweaks" Content="APPLY SELECTED"/>
+            <Button x:Name="UndoTweaks" Content="UNDO SELECTED"/>
+          </WrapPanel>
+        </Grid>
+      </TabItem>
       <TabItem Header="Maintenance">
         <StackPanel Margin="16">
           <TextBlock Text="System maintenance" FontSize="22" FontWeight="Bold" Margin="0,0,0,10"/>
@@ -216,11 +238,142 @@ PowerShell: $($PSVersionTable.PSVersion)
 $reader = New-Object System.Xml.XmlNodeReader $xaml
 $window = [Windows.Markup.XamlReader]::Load($reader)
 
-$names = @('InfoText','RefreshInfo','InstallCategory','InstallSearch','InstallStatus','AppsPanel','InstallSelected','UpgradeAll','OpenWingetApps','EnableGameMode','DisableGameDvr','FlushDns','HighPerformance','BalancedPlan','RestoreGameDvr','CreateRestore','RunSfc','RunDism','OpenWindowsUpdate','OpenInstalledApps','GamingMode','GamingPower','GamingXbox','GamingGraphics','NetworkFlushDns','NetworkInfo','NetworkPing','NetworkSettings','NetworkOutput','PrivacySettings','SecuritySettings','StartupSettings','LogBox')
+$names = @('InfoText','RefreshInfo','TweakCategory','TweakPreset','TweakRefresh','TweakStatus','TweaksPanel','ApplyTweaks','UndoTweaks','InstallCategory','InstallSearch','InstallStatus','AppsPanel','InstallSelected','UpgradeAll','OpenWingetApps','EnableGameMode','DisableGameDvr','FlushDns','HighPerformance','BalancedPlan','RestoreGameDvr','CreateRestore','RunSfc','RunDism','OpenWindowsUpdate','OpenInstalledApps','GamingMode','GamingPower','GamingXbox','GamingGraphics','NetworkFlushDns','NetworkInfo','NetworkPing','NetworkSettings','NetworkOutput','PrivacySettings','SecuritySettings','StartupSettings','LogBox')
 foreach ($name in $names) { Set-Variable -Name $name -Value $window.FindName($name) -Scope Script }
 $script:LogBox = $LogBox
 
 $RefreshInfo.Add_Click({ Refresh-SystemInfo; Write-Log 'System information refreshed.' })
+
+$script:TweakCatalog = @(
+    @{ Id='GameMode'; Name='Enable Windows Game Mode'; Category='Gaming'; Description='Uključuje Windows Game Mode za fokusiranje sistemskih resursa na aktivnu igru.'; Risk='Low'; Path='HKCU:\Software\Microsoft\GameBar'; NameValue='AutoGameModeEnabled'; Kind='DWord'; Value=1 },
+    @{ Id='GameDvrOff'; Name='Disable Game DVR capture'; Category='Gaming'; Description='Isključuje pozadinsko Game DVR snimanje. Ne utiče na sve third-party snimače.'; Risk='Low'; Path='HKCU:\System\GameConfigStore'; NameValue='GameDVR_Enabled'; Kind='DWord'; Value=0 },
+    @{ Id='TransparencyOff'; Name='Turn off transparency effects'; Category='Appearance'; Description='Isključuje Windows providne efekte radi jednostavnijeg prikaza.'; Risk='Low'; Path='HKCU:\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize'; NameValue='EnableTransparency'; Kind='DWord'; Value=0 },
+    @{ Id='MouseAccelOff'; Name='Disable mouse acceleration'; Category='Gaming'; Description='Isključuje Enhance Pointer Precision za doslednije kretanje miša.'; Risk='Low'; Path='HKCU:\Control Panel\Mouse'; NameValue='MouseSpeed'; Kind='String'; Value='0' },
+    @{ Id='ShowExtensions'; Name='Show file extensions'; Category='Explorer'; Description='Prikazuje ekstenzije poznatih tipova fajlova u File Explorer-u.'; Risk='Low'; Path='HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced'; NameValue='HideFileExt'; Kind='DWord'; Value=0 },
+    @{ Id='DarkApps'; Name='Use dark mode for apps'; Category='Appearance'; Description='Postavlja tamni režim za Windows aplikacije.'; Risk='Low'; Path='HKCU:\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize'; NameValue='AppsUseLightTheme'; Kind='DWord'; Value=0 }
+)
+$script:TweakBackupFile = Join-Path $script:LogDir 'tweak-backups.json'
+$script:TweakBackups = @{}
+if (Test-Path $script:TweakBackupFile) {
+    try {
+        $rawBackup = Get-Content $script:TweakBackupFile -Raw -ErrorAction Stop
+        if ($rawBackup) {
+            $loaded = ConvertFrom-Json $rawBackup
+            foreach ($property in $loaded.PSObject.Properties) { $script:TweakBackups[$property.Name] = $property.Value }
+        }
+    } catch { Write-Log "WARNING: Could not load tweak backups - $($_.Exception.Message)" }
+}
+$script:TweakCheckboxes = @()
+function Get-TweakCurrentState {
+    param($Tweak)
+    try {
+        if (-not (Test-Path $Tweak.Path)) { return 'Not configured' }
+        $item = Get-ItemProperty -Path $Tweak.Path -Name $Tweak.NameValue -ErrorAction Stop
+        $current = $item.($Tweak.NameValue)
+        if ([string]$current -eq [string]$Tweak.Value) { return 'Applied' }
+        return "Different ($current)"
+    } catch { return 'Not configured' }
+}
+function Save-TweakBackups {
+    $script:TweakBackups | ConvertTo-Json -Depth 6 | Set-Content -Path $script:TweakBackupFile -Encoding UTF8
+}
+function Refresh-TweakCatalog {
+    $script:TweaksPanel.Children.Clear()
+    $category = [string]$script:TweakCategory.SelectedItem
+    $visible = @($script:TweakCatalog | Where-Object { $category -eq 'All categories' -or $_.Category -eq $category })
+    $script:TweakCheckboxes = @()
+    foreach ($tweak in $visible) {
+        $row = New-Object System.Windows.Controls.StackPanel
+        $row.Margin = '4,5,4,8'
+        $check = New-Object System.Windows.Controls.CheckBox
+        $check.Content = "$($tweak.Name)  [$($tweak.Risk)]"
+        $check.Tag = $tweak.Id
+        $check.Foreground = [System.Windows.Media.Brushes]::White
+        $check.FontSize = 14
+        $desc = New-Object System.Windows.Controls.TextBlock
+        $desc.Text = "$($tweak.Description)  |  Status: $(Get-TweakCurrentState $tweak)"
+        $desc.Foreground = [System.Windows.Media.Brushes]::LightSteelBlue
+        $desc.TextWrapping = 'Wrap'
+        $desc.Margin = '22,2,4,2'
+        $row.Children.Add($check) | Out-Null
+        $row.Children.Add($desc) | Out-Null
+        $script:TweaksPanel.Children.Add($row) | Out-Null
+        $script:TweakCheckboxes += $check
+    }
+    $script:TweakStatus.Text = "$($visible.Count) podešavanja • Backup lokacija: $script:TweakBackupFile"
+}
+function Set-WorexTweak {
+    param($Tweak)
+    if (-not $script:TweakBackups.ContainsKey($Tweak.Id)) {
+        $exists = $false
+        $oldValue = $null
+        if (Test-Path $Tweak.Path) {
+            try {
+                $oldValue = (Get-ItemProperty -Path $Tweak.Path -Name $Tweak.NameValue -ErrorAction Stop).($Tweak.NameValue)
+                $exists = $true
+            } catch {}
+        }
+        $script:TweakBackups[$Tweak.Id] = @{ Path=$Tweak.Path; NameValue=$Tweak.NameValue; Kind=$Tweak.Kind; Exists=$exists; Value=$oldValue }
+        Save-TweakBackups
+    }
+    if (-not (Test-Path $Tweak.Path)) { New-Item -Path $Tweak.Path -Force | Out-Null }
+    New-ItemProperty -Path $Tweak.Path -Name $Tweak.NameValue -PropertyType $Tweak.Kind -Value $Tweak.Value -Force | Out-Null
+    Write-Log "SUCCESS: Applied tweak $($Tweak.Name)"
+}
+function Undo-WorexTweak {
+    param($Tweak)
+    if (-not $script:TweakBackups.ContainsKey($Tweak.Id)) { throw "Nema sačuvanog backup-a za $($Tweak.Name)." }
+    $backup = $script:TweakBackups[$Tweak.Id]
+    if ($backup.Exists) {
+        if (-not (Test-Path $backup.Path)) { New-Item -Path $backup.Path -Force | Out-Null }
+        New-ItemProperty -Path $backup.Path -Name $backup.NameValue -PropertyType $backup.Kind -Value $backup.Value -Force | Out-Null
+    } else {
+        if (Test-Path $backup.Path) { Remove-ItemProperty -Path $backup.Path -Name $backup.NameValue -ErrorAction SilentlyContinue }
+    }
+    [void]$script:TweakBackups.Remove($Tweak.Id)
+    Save-TweakBackups
+    Write-Log "SUCCESS: Reverted tweak $($Tweak.Name)"
+}
+$script:TweakCategory.Items.Add('All categories') | Out-Null
+@('Gaming','Appearance','Explorer') | ForEach-Object { $script:TweakCategory.Items.Add($_) | Out-Null }
+$script:TweakCategory.SelectedIndex = 0
+@('Custom','Minimal','Standard','Advanced') | ForEach-Object { $script:TweakPreset.Items.Add($_) | Out-Null }
+$script:TweakPreset.SelectedIndex = 0
+$script:TweakCategory.Add_SelectionChanged({ Refresh-TweakCatalog })
+$script:TweakRefresh.Add_Click({ Refresh-TweakCatalog })
+$script:TweakPreset.Add_SelectionChanged({
+    $preset = [string]$script:TweakPreset.SelectedItem
+    foreach ($cb in $script:TweakCheckboxes) {
+        $cb.IsChecked = $false
+        $item = $script:TweakCatalog | Where-Object { $_.Id -eq $cb.Tag } | Select-Object -First 1
+        if ($preset -eq 'Minimal' -and $item.Id -in @('ShowExtensions','DarkApps')) { $cb.IsChecked = $true }
+        if ($preset -eq 'Standard' -and $item.Id -in @('GameMode','ShowExtensions','TransparencyOff')) { $cb.IsChecked = $true }
+        if ($preset -eq 'Advanced' -and $item.Category -in @('Gaming','Appearance','Explorer')) { $cb.IsChecked = $true }
+    }
+})
+$script:ApplyTweaks.Add_Click({
+    $ids = @($script:TweakCheckboxes | Where-Object { $_.IsChecked } | ForEach-Object { [string]$_.Tag })
+    if ($ids.Count -eq 0) { [System.Windows.MessageBox]::Show('Izaberi podešavanja koja želiš da primeniš.', 'WOREX TWEAKS') | Out-Null; return }
+    $answer = [System.Windows.MessageBox]::Show("Primeni $($ids.Count) izabranih podešavanja? Prethodne vrednosti biće sačuvane za Undo.", 'Potvrda', 'YesNo', 'Warning')
+    if ($answer -ne 'Yes') { return }
+    foreach ($id in $ids) {
+        $tweak = $script:TweakCatalog | Where-Object { $_.Id -eq $id } | Select-Object -First 1
+        try { Set-WorexTweak $tweak } catch { Write-Log "ERROR: $($tweak.Name) - $($_.Exception.Message)" }
+    }
+    Refresh-TweakCatalog
+})
+$script:UndoTweaks.Add_Click({
+    $ids = @($script:TweakCheckboxes | Where-Object { $_.IsChecked } | ForEach-Object { [string]$_.Tag })
+    if ($ids.Count -eq 0) { [System.Windows.MessageBox]::Show('Izaberi podešavanja koja želiš da vratiš.', 'WOREX TWEAKS') | Out-Null; return }
+    $answer = [System.Windows.MessageBox]::Show("Vrati prethodno stanje za $($ids.Count) izabranih podešavanja?", 'Potvrda vraćanja', 'YesNo', 'Warning')
+    if ($answer -ne 'Yes') { return }
+    foreach ($id in $ids) {
+        $tweak = $script:TweakCatalog | Where-Object { $_.Id -eq $id } | Select-Object -First 1
+        try { Undo-WorexTweak $tweak } catch { Write-Log "ERROR: $($tweak.Name) - $($_.Exception.Message)" }
+    }
+    Refresh-TweakCatalog
+})
+Refresh-TweakCatalog
 
 $script:AppCatalog = @(
     @{ Name='Google Chrome'; Id='Google.Chrome'; Category='Browsers' },
