@@ -93,14 +93,14 @@ PowerShell: $($PSVersionTable.PSVersion)
     <Style TargetType="TabItem">
       <Setter Property="Foreground" Value="#B8CBE3"/>
       <Setter Property="Background" Value="#111B2B"/>
-      <Setter Property="Padding" Value="5,2"/>
+      <Setter Property="Padding" Value="3,1"/>
       <Setter Property="Width" Value="148"/>
-      <Setter Property="Height" Value="31"/>
+      <Setter Property="Height" Value="26"/>
       <Setter Property="MinHeight" Value="0"/>
       <Setter Property="HorizontalContentAlignment" Value="Left"/>
-      <Setter Property="Margin" Value="1,1,4,1"/>
+      <Setter Property="Margin" Value="0,0,3,0"/>
       <Setter Property="FontWeight" Value="SemiBold"/>
-      <Setter Property="FontSize" Value="12"/>
+      <Setter Property="FontSize" Value="10"/>
       <Setter Property="Template">
         <Setter.Value><ControlTemplate TargetType="TabItem">
           <Border x:Name="TabBorder" Background="{TemplateBinding Background}" BorderBrush="#26364D" BorderThickness="1" CornerRadius="7" Padding="{TemplateBinding Padding}">
