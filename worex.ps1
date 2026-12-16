@@ -238,7 +238,7 @@ PowerShell: $($PSVersionTable.PSVersion)
         </ScrollViewer>
       </TabItem>
       <TabItem Header="Tweak Explorer" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch">
-        <Grid Margin="14" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" Width="{Binding ActualWidth, ElementName=MainTabs}">
+        <Grid Margin="14" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" >
           <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
           <StackPanel Grid.Row="0" HorizontalAlignment="Stretch">
             <TextBlock Text="Tweak Explorer" FontSize="22" FontWeight="Bold" Margin="0,0,0,8"/>
