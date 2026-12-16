@@ -282,6 +282,8 @@ PowerShell: $($PSVersionTable.PSVersion)
             <DockPanel Margin="0,0,0,8">
               <ComboBox x:Name="InstallCategory" Width="190" Margin="0,0,8,0" Padding="6"/>
               <TextBox x:Name="InstallSearch" MinWidth="250" Padding="8" Background="#101827" Foreground="#EAF2FF" BorderBrush="#29415F" VerticalContentAlignment="Center"/>
+              <Button x:Name="SelectVisibleApps" Content="SELECT VISIBLE" Margin="6,0,0,0"/>
+              <Button x:Name="ClearAppSelection" Content="CLEAR SELECTION" Margin="6,0,0,0"/>
             </DockPanel>
           </StackPanel>
           <TextBlock x:Name="InstallStatus" Grid.Row="1" Text="Učitavanje kataloga..." Foreground="#8FA9C9" Margin="0,0,0,8"/>
@@ -519,7 +521,7 @@ function Find-WorexNamedControl {
     return $null
 }
 
-$names = @('StartupPanel','StartupStatus','RefreshStartup','OpenStartupSettings','CpuUsageText','CpuUsageBar','RamUsageText','RamUsageBar','GpuUsageText','GpuUsageBar','PingMonitorText','ThermalMonitorText','InfoText','RefreshInfo','ServiceSearch','RefreshServices','ServiceStatus','ServicesPanel','AppxSearch','RefreshAppx','AppxStatus','AppxPanel','OpenAppsSettings','OpenUpdatePage','CheckWingetUpdates','OpenUpdateHistory','UpdateOutput','FixFlushDns','FixNetworkSettings','FixWindowsUpdate','FixSfc','FixDism','FixWinget','FixOutput','ScanHardware','HardwareOutput','CreateWorexBackup','RefreshWorexBackups','ExportWorexBackup','ImportWorexBackup','BackupStatus','BackupList','RestoreWorexBackup','OpenBackupFolder','TweakCategory','TweakPreset','TweakRefresh','TweakStatus','TweaksPanel','ApplyTweaks','UndoTweaks','InstallCategory','InstallSearch','InstallStatus','AppsPanel','InstallSelected','UpgradeSelected','UninstallSelected','UpgradeAll','RefreshInstalledApps','OpenWingetApps','EnableGameMode','DisableGameDvr','FlushDns','HighPerformance','BalancedPlan','RestoreGameDvr','CreateRestore','RunSfc','RunDism','OpenWindowsUpdate','OpenInstalledApps','GamingMode','GamingPower','GamingXbox','GamingGraphics','GamingScan','GamingOutput','NetworkFlushDns','NetworkInfo','NetworkPing','NetworkSettings','NetworkOutput','PrivacySettings','SecuritySettings','StartupSettings','LogBox','DebloatSearch','DebloatRefresh','DebloatSelectSafe','DebloatStatus','DebloatPanel','DebloatRemove','DebloatOpenSettings','WorexLogo')
+$names = @('StartupPanel','StartupStatus','RefreshStartup','OpenStartupSettings','CpuUsageText','CpuUsageBar','RamUsageText','RamUsageBar','GpuUsageText','GpuUsageBar','PingMonitorText','ThermalMonitorText','InfoText','RefreshInfo','ServiceSearch','RefreshServices','ServiceStatus','ServicesPanel','AppxSearch','RefreshAppx','AppxStatus','AppxPanel','OpenAppsSettings','OpenUpdatePage','CheckWingetUpdates','OpenUpdateHistory','UpdateOutput','FixFlushDns','FixNetworkSettings','FixWindowsUpdate','FixSfc','FixDism','FixWinget','FixOutput','ScanHardware','HardwareOutput','CreateWorexBackup','RefreshWorexBackups','ExportWorexBackup','ImportWorexBackup','BackupStatus','BackupList','RestoreWorexBackup','OpenBackupFolder','TweakCategory','TweakPreset','TweakRefresh','TweakStatus','TweaksPanel','ApplyTweaks','UndoTweaks','InstallCategory','InstallSearch','InstallStatus','AppsPanel','SelectVisibleApps','ClearAppSelection','InstallSelected','UpgradeSelected','UninstallSelected','UpgradeAll','RefreshInstalledApps','OpenWingetApps','EnableGameMode','DisableGameDvr','FlushDns','HighPerformance','BalancedPlan','RestoreGameDvr','CreateRestore','RunSfc','RunDism','OpenWindowsUpdate','OpenInstalledApps','GamingMode','GamingPower','GamingXbox','GamingGraphics','GamingScan','GamingOutput','NetworkFlushDns','NetworkInfo','NetworkPing','NetworkSettings','NetworkOutput','PrivacySettings','SecuritySettings','StartupSettings','LogBox','DebloatSearch','DebloatRefresh','DebloatSelectSafe','DebloatStatus','DebloatPanel','DebloatRemove','DebloatOpenSettings','WorexLogo')
 foreach ($name in $names) {
     $control = $window.FindName($name)
     if (-not $control) { $control = Find-WorexNamedControl -Root $window -Name $name }
@@ -913,6 +915,14 @@ $script:InstallCategory.Items.Add('All categories') | Out-Null
 @('Browsers','Communication','Gaming','Utilities','Development','Media & Design') | ForEach-Object { $script:InstallCategory.Items.Add($_) | Out-Null }
 $script:InstallCategory.SelectedIndex = 0
 $script:InstallSearch.Add_TextChanged({ Refresh-AppCatalog })
+$script:SelectVisibleApps.Add_Click({
+    foreach ($cb in $script:AppCheckboxes) { $cb.IsChecked = $true }
+    $script:InstallStatus.Text = "$($script:AppCheckboxes.Count) prikazanih aplikacija označeno."
+})
+$script:ClearAppSelection.Add_Click({
+    foreach ($cb in $script:AppCheckboxes) { $cb.IsChecked = $false }
+    $script:InstallStatus.Text = "Izbor je očišćen."
+})
 $script:InstallCategory.Add_SelectionChanged({ Refresh-AppCatalog })
 $script:InstallSelected.Add_Click({
     $selected = @($script:AppCheckboxes | Where-Object { $_.IsChecked } | ForEach-Object { [string]$_.Tag })
