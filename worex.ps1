@@ -141,7 +141,7 @@ PowerShell: $($PSVersionTable.PSVersion)
     <TabControl Grid.Row="1" TabStripPlacement="Left" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch" Background="#080B12" BorderBrush="#1D2B40" Padding="5">
       <TabItem Header="Dashboard">
         <ScrollViewer HorizontalAlignment="Stretch" VerticalAlignment="Stretch" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
-          <Grid Margin="20" MinWidth="1250" HorizontalAlignment="Stretch">
+          <Grid Margin="20" HorizontalAlignment="Stretch">
             <Grid.RowDefinitions>
               <RowDefinition Height="Auto"/>
               <RowDefinition Height="Auto"/>
@@ -251,7 +251,7 @@ PowerShell: $($PSVersionTable.PSVersion)
           </StackPanel>
           <TextBlock x:Name="TweakStatus" Grid.Row="1" Text="Učitavanje tweakova..." Foreground="#8FA9C9" Margin="0,0,0,8"/>
           <Border Grid.Row="2" MinHeight="320" HorizontalAlignment="Stretch" Background="#0D1420" BorderBrush="#1D2B40" BorderThickness="1" CornerRadius="6" Padding="8">
-            <ScrollViewer MinHeight="300" HorizontalAlignment="Stretch" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"><StackPanel x:Name="TweaksPanel" HorizontalAlignment="Stretch"/></ScrollViewer>
+            <ScrollViewer MinHeight="300" HorizontalAlignment="Stretch" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"><StackPanel x:Name="TweaksPanel" HorizontalAlignment="Stretch" Width="{Binding ViewportWidth, RelativeSource={RelativeSource AncestorType=ScrollViewer}}"/></ScrollViewer>
           </Border>
           <WrapPanel Grid.Row="3" Margin="0,8,0,0">
             <Button x:Name="ApplyTweaks" Content="APPLY SELECTED"/>
