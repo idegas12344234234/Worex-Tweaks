@@ -190,7 +190,7 @@ PowerShell: $($PSVersionTable.PSVersion)
                 <StackPanel><TextBlock Text="PRIVACY &amp; SECURITY" Foreground="#8FA9C9" FontSize="10" FontWeight="Bold"/><TextBlock Text="PROTECTED" Foreground="#35D49A" FontSize="22" FontWeight="Bold" Margin="0,8,0,2"/><TextBlock Text="No silent security changes" Foreground="#91A9C7" FontSize="11"/></StackPanel>
               </Border>
             </Grid>
-            <Grid Grid.Row="1" Margin="0,0,0,18">
+            <Grid Grid.Row="2" Margin="0,0,0,18">
               <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
               <Grid.ColumnDefinitions><ColumnDefinition Width="1.55*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
               <Border Grid.Row="0" Grid.ColumnSpan="2" Background="#111D30" BorderBrush="#24466D" BorderThickness="1" CornerRadius="12" Padding="16" Margin="0,0,0,12">
@@ -229,6 +229,22 @@ PowerShell: $($PSVersionTable.PSVersion)
           </Grid>
         </ScrollViewer>
       </TabItem>
+      <TabItem Header="Startup Manager">
+        <Grid Margin="16">
+          <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+          <StackPanel Grid.Row="0">
+            <TextBlock Text="Startup Manager" FontSize="23" FontWeight="Bold" Foreground="#2695FF" Margin="0,0,0,8"/>
+            <TextBlock Text="Pregled aplikacija koje se pokreću uz Windows. Za bezbedno upravljanje koristi Windows Startup Settings." Foreground="#9CB2CF" TextWrapping="Wrap" Margin="0,0,0,12"/>
+            <WrapPanel><Button x:Name="RefreshStartup" Content="REFRESH STARTUP LIST"/><Button x:Name="OpenStartupSettings" Content="MANAGE IN WINDOWS SETTINGS"/></WrapPanel>
+          </StackPanel>
+          <TextBlock x:Name="StartupStatus" Grid.Row="1" Text="Učitavanje startup aplikacija..." Foreground="#8FA9C9" Margin="0,4,0,10"/>
+          <Border Grid.Row="2" Background="#0D1420" BorderBrush="#1D2B40" BorderThickness="1" CornerRadius="8" Padding="10">
+            <ScrollViewer VerticalScrollBarVisibility="Auto"><StackPanel x:Name="StartupPanel"/></ScrollViewer>
+          </Border>
+          <TextBlock Grid.Row="3" Text="Napomena: WOREX prikazuje inventar bez menjanja startup unosa. Windows Settings omogućava upravljanje." Foreground="#8FA9C9" TextWrapping="Wrap" Margin="0,10,0,0"/>
+        </Grid>
+      </TabItem>
+
       <TabItem Header="Install">
         <Grid Margin="16">
           <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
@@ -364,21 +380,7 @@ PowerShell: $($PSVersionTable.PSVersion)
           </WrapPanel>
         </StackPanel>
       </TabItem>
-      <TabItem Header="Startup Manager">
-        <Grid Margin="16">
-          <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
-          <StackPanel Grid.Row="0">
-            <TextBlock Text="Startup Manager" FontSize="23" FontWeight="Bold" Foreground="#2695FF" Margin="0,0,0,8"/>
-            <TextBlock Text="Pregled aplikacija koje se pokreću uz Windows. Za bezbedno upravljanje koristi Windows Startup Settings." Foreground="#9CB2CF" TextWrapping="Wrap" Margin="0,0,0,12"/>
-            <WrapPanel><Button x:Name="RefreshStartup" Content="REFRESH STARTUP LIST"/><Button x:Name="OpenStartupSettings" Content="MANAGE IN WINDOWS SETTINGS"/></WrapPanel>
-          </StackPanel>
-          <TextBlock x:Name="StartupStatus" Grid.Row="1" Text="Učitavanje startup aplikacija..." Foreground="#8FA9C9" Margin="0,4,0,10"/>
-          <Border Grid.Row="2" Background="#0D1420" BorderBrush="#1D2B40" BorderThickness="1" CornerRadius="8" Padding="10">
-            <ScrollViewer VerticalScrollBarVisibility="Auto"><StackPanel x:Name="StartupPanel"/></ScrollViewer>
-          </Border>
-          <TextBlock Grid.Row="3" Text="Napomena: WOREX prikazuje inventar bez menjanja startup unosa. Windows Settings omogućava upravljanje." Foreground="#8FA9C9" TextWrapping="Wrap" Margin="0,10,0,0"/>
-        </Grid>
-      </TabItem>
+
       <TabItem Header="Services">
         <Grid Margin="14"><Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
           <StackPanel Grid.Row="0"><TextBlock Text="Windows Services Manager" FontSize="22" FontWeight="Bold" Margin="0,0,0,8"/>
