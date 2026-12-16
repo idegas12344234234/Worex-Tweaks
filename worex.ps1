@@ -190,33 +190,34 @@ PowerShell: $($PSVersionTable.PSVersion)
                 <StackPanel><TextBlock Text="PRIVACY &amp; SECURITY" Foreground="#8FA9C9" FontSize="10" FontWeight="Bold"/><TextBlock Text="PROTECTED" Foreground="#35D49A" FontSize="22" FontWeight="Bold" Margin="0,8,0,2"/><TextBlock Text="No silent security changes" Foreground="#91A9C7" FontSize="11"/></StackPanel>
               </Border>
             </Grid>
-            <Grid Grid.Row="2" Margin="0,0,0,18">
-              <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
-              <Grid.ColumnDefinitions><ColumnDefinition Width="1.55*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
-              <Border Grid.Row="0" Grid.ColumnSpan="2" Background="#111D30" BorderBrush="#24466D" BorderThickness="1" CornerRadius="12" Padding="16" Margin="0,0,0,12">
-                <Grid>
+            <StackPanel Grid.Row="2" Margin="0,0,0,18">
+              <Border Background="#111D30" BorderBrush="#24466D" BorderThickness="1" CornerRadius="12" Padding="16" Margin="0,0,0,12" MinHeight="94">
+                <Grid VerticalAlignment="Center">
                   <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
                   <StackPanel Grid.Column="0" Margin="4,0,14,0"><TextBlock Text="CPU LOAD" Foreground="#8FA9C9" FontSize="10" FontWeight="Bold"/><TextBlock x:Name="CpuUsageText" Text="-- %" Foreground="#2695FF" FontSize="25" FontWeight="Bold" Margin="0,5,0,7"/><ProgressBar x:Name="CpuUsageBar" Height="7" Minimum="0" Maximum="100" Value="0" Background="#0A1424" Foreground="#168BFF"/></StackPanel>
                   <StackPanel Grid.Column="1" Margin="4,0,14,0"><TextBlock Text="MEMORY LOAD" Foreground="#8FA9C9" FontSize="10" FontWeight="Bold"/><TextBlock x:Name="RamUsageText" Text="-- %" Foreground="#2695FF" FontSize="25" FontWeight="Bold" Margin="0,5,0,7"/><ProgressBar x:Name="RamUsageBar" Height="7" Minimum="0" Maximum="100" Value="0" Background="#0A1424" Foreground="#168BFF"/></StackPanel>
-                  <StackPanel Grid.Column="2" Margin="4,0,4,0"><TextBlock Text="GPU LOAD" Foreground="#8FA9C9" FontSize="10" FontWeight="Bold"/><TextBlock x:Name="GpuUsageText" Text="Not available" Foreground="#2695FF" FontSize="25" FontWeight="Bold" Margin="0,5,0,7"/><ProgressBar x:Name="GpuUsageBar" Height="7" Minimum="0" Maximum="100" Value="0" Background="#0A1424" Foreground="#168BFF"/></StackPanel>
+                  <StackPanel Grid.Column="2" Margin="4,0,4,0"><TextBlock Text="GPU LOAD" Foreground="#8FA9C9" FontSize="10" FontWeight="Bold"/><TextBlock x:Name="GpuUsageText" Text="N/A" Foreground="#2695FF" FontSize="25" FontWeight="Bold" Margin="0,5,0,7"/><ProgressBar x:Name="GpuUsageBar" Height="7" Minimum="0" Maximum="100" Value="0" Background="#0A1424" Foreground="#168BFF"/></StackPanel>
                 </Grid>
               </Border>
-              <Border Grid.Row="1" Grid.Column="0" Background="#111D30" BorderBrush="#24466D" BorderThickness="1" CornerRadius="12" Padding="18" Margin="0,0,12,0">
-                <StackPanel>
-                  <TextBlock Text="SYSTEM OVERVIEW" FontSize="14" FontWeight="Bold" Foreground="#2695FF" Margin="0,0,0,13"/>
-                  <TextBlock x:Name="InfoText" FontFamily="Consolas" FontSize="13" Background="#0A1424" Padding="17" TextWrapping="Wrap" LineHeight="24"/>
-                </StackPanel>
-              </Border>
-              <Border Grid.Row="1" Grid.Column="1" Background="#111D30" BorderBrush="#24466D" BorderThickness="1" CornerRadius="12" Padding="18">
-                <StackPanel>
-                  <TextBlock Text="SMART RECOMMENDATIONS" FontSize="14" FontWeight="Bold" Foreground="#2695FF" Margin="0,0,0,10"/>
-                  <TextBlock Text="Review these areas to keep your PC running smoothly." Foreground="#91A9C7" TextWrapping="Wrap" Margin="0,0,0,8"/>
-                  <Border Background="#0A1424" CornerRadius="8" Padding="12" Margin="0,5"><StackPanel><TextBlock Text="Startup applications" FontWeight="SemiBold"/><TextBlock Text="Review apps that launch with Windows." Foreground="#91A9C7" FontSize="11" Margin="0,4,0,0"/></StackPanel></Border>
-                  <Border Background="#0A1424" CornerRadius="8" Padding="12" Margin="0,5"><StackPanel><TextBlock Text="Windows maintenance" FontWeight="SemiBold"/><TextBlock Text="Check system files and update status." Foreground="#91A9C7" FontSize="11" Margin="0,4,0,0"/></StackPanel></Border>
-                  <Border Background="#0A1424" CornerRadius="8" Padding="12" Margin="0,5"><StackPanel><TextBlock Text="Gaming configuration" FontWeight="SemiBold"/><TextBlock Text="Review Game Mode and graphics settings." Foreground="#91A9C7" FontSize="11" Margin="0,4,0,0"/></StackPanel></Border>
-                </StackPanel>
-              </Border>
-            </Grid>
+              <Grid>
+                <Grid.ColumnDefinitions><ColumnDefinition Width="1.55*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                <Border Grid.Column="0" Background="#111D30" BorderBrush="#24466D" BorderThickness="1" CornerRadius="12" Padding="18" Margin="0,0,12,0">
+                  <StackPanel>
+                    <TextBlock Text="SYSTEM OVERVIEW" FontSize="14" FontWeight="Bold" Foreground="#2695FF" Margin="0,0,0,13"/>
+                    <TextBlock x:Name="InfoText" FontFamily="Consolas" FontSize="13" Background="#0A1424" Padding="17" TextWrapping="Wrap" LineHeight="24"/>
+                  </StackPanel>
+                </Border>
+                <Border Grid.Column="1" Background="#111D30" BorderBrush="#24466D" BorderThickness="1" CornerRadius="12" Padding="18">
+                  <StackPanel>
+                    <TextBlock Text="SMART RECOMMENDATIONS" FontSize="14" FontWeight="Bold" Foreground="#2695FF" Margin="0,0,0,10"/>
+                    <TextBlock Text="Review these areas to keep your PC running smoothly." Foreground="#91A9C7" TextWrapping="Wrap" Margin="0,0,0,8"/>
+                    <Border Background="#0A1424" CornerRadius="8" Padding="12" Margin="0,5"><StackPanel><TextBlock Text="Startup applications" FontWeight="SemiBold"/><TextBlock Text="Review apps that launch with Windows." Foreground="#91A9C7" FontSize="11" Margin="0,4,0,0"/></StackPanel></Border>
+                    <Border Background="#0A1424" CornerRadius="8" Padding="12" Margin="0,5"><StackPanel><TextBlock Text="Windows maintenance" FontWeight="SemiBold"/><TextBlock Text="Check system files and update status." Foreground="#91A9C7" FontSize="11" Margin="0,4,0,0"/></StackPanel></Border>
+                    <Border Background="#0A1424" CornerRadius="8" Padding="12" Margin="0,5"><StackPanel><TextBlock Text="Gaming configuration" FontWeight="SemiBold"/><TextBlock Text="Review Game Mode and graphics settings." Foreground="#91A9C7" FontSize="11" Margin="0,4,0,0"/></StackPanel></Border>
+                  </StackPanel>
+                </Border>
+              </Grid>
+            </StackPanel>
             <Grid Grid.Row="3">
               <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
               <Border Grid.Column="0" Background="#0D1728" BorderBrush="#24466D" BorderThickness="1" CornerRadius="12" Padding="16" Margin="0,0,12,0">
