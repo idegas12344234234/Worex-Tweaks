@@ -1,6 +1,6 @@
 # WOREX TWEAKS roadmap
 
-WOREX TWEAKS is an independent PowerShell/Windows utility aiming for broad feature parity with the public capabilities of Chris Titus Tech WinUtil. It is not affiliated with Chris Titus Tech, and it will use independently written code, UI, wording and configuration.
+WOREX TWEAKS is an independent PowerShell/Windows utility aiming for broad feature parity with the public capabilities of Chris Titus Tech WinUtil. The product roadmap follows WinUtil's scope: Install, Tweaks, Config & Fixes, Updates, Automation/Presets and Windows 11 Creator. No separate FPS, gaming-monitor or unrelated utility features are planned. It is not affiliated with Chris Titus Tech, and it will use independently written code, UI, wording and configuration.
 
 ## Product scope
 
@@ -53,12 +53,12 @@ WOREX TWEAKS is an independent PowerShell/Windows utility aiming for broad featu
 - [ ] Clearly explain unsupported hardware bypasses and security implications
 - [ ] Never distribute modified Microsoft images from WOREX servers
 
-### 7. Gaming / Hardware
-- [ ] Gaming settings and per-game profiles (FiveM, Fortnite and general gaming)
-- [ ] NVIDIA and AMD hardware detection and safe settings links/guidance
-- [ ] CPU, GPU, RAM, storage, network and driver information
-- [ ] FPS/latency measurement guidance; no guaranteed performance claims
-- [ ] Backup and revert for every supported setting
+### 7. Windows configuration and legacy panels
+- [ ] Legacy Windows panels: Control Panel, firewall, sound, mouse, programs, devices and system properties
+- [ ] Windows features: .NET Framework, Hyper-V, Sandbox, WSL, NFS and legacy media components
+- [ ] PowerShell profile install/remove options where supported
+- [ ] Remote access / OpenSSH configuration with explicit security warnings
+- [ ] Windows preferences and service controls with reversible state tracking
 
 ### 8. ApplicationX / Windows components
 - [ ] Optional Windows AppX package inventory
