@@ -674,11 +674,12 @@ $script:DebloatSafeApps = @(
 )
 $script:DebloatChecks = @()
 function Refresh-DebloatApps {
+    if (-not $script:DebloatPanel) { Write-Log 'Debloat panel missing; scan skipped.'; return }
     $script:DebloatPanel.Children.Clear()
     $script:DebloatChecks = @()
     try {
         $packages = @(Get-AppxPackage -ErrorAction Stop)
-        $query = [string]$script:DebloatSearch.Text
+        $query = if ($script:DebloatSearch) { [string]$script:DebloatSearch.Text } else { '' }
         foreach ($safe in $script:DebloatSafeApps) {
             $matches = @($packages | Where-Object { $_.Name -like $safe.Pattern })
             foreach ($pkg in $matches) {
@@ -693,18 +694,18 @@ function Refresh-DebloatApps {
                 $script:DebloatChecks += $cb
             }
         }
-        $script:DebloatStatus.Text = "$($script:DebloatChecks.Count) prepoznatih opcionalnih aplikacija • uklanjanje važi samo za trenutnog korisnika."
+        if ($script:DebloatStatus) { $script:DebloatStatus.Text = "$($script:DebloatChecks.Count) prepoznatih opcionalnih aplikacija • uklanjanje važi samo za trenutnog korisnika." }
         Write-Log "Debloat scan completed. Candidates: $($script:DebloatChecks.Count)"
     } catch {
-        $script:DebloatStatus.Text = "Skeniranje nije uspelo: $($_.Exception.Message)"
+        if ($script:DebloatStatus) { $script:DebloatStatus.Text = "Skeniranje nije uspelo: $($_.Exception.Message)" }
         Write-Log "ERROR: Debloat scan - $($_.Exception.Message)"
     }
 }
 if ($script:DebloatRefresh) { $script:DebloatRefresh.Add_Click({ Refresh-DebloatApps }) }
 if ($script:DebloatSearch) { $script:DebloatSearch.Add_TextChanged({ Refresh-DebloatApps }) }
-$script:DebloatSelectSafe.Add_Click({ foreach ($cb in $script:DebloatChecks) { $cb.IsChecked = $true } })
-$script:DebloatOpenSettings.Add_Click({ Start-Process 'ms-settings:appsfeatures' })
-$script:DebloatRemove.Add_Click({
+if ($script:DebloatSelectSafe) { $script:DebloatSelectSafe.Add_Click({ foreach ($cb in $script:DebloatChecks) { $cb.IsChecked = $true } }) }
+if ($script:DebloatOpenSettings) { $script:DebloatOpenSettings.Add_Click({ Start-Process 'ms-settings:appsfeatures' }) }
+if ($script:DebloatRemove) { $script:DebloatRemove.Add_Click({
     $selected = @($script:DebloatChecks | Where-Object { $_.IsChecked } | ForEach-Object { [string]$_.Tag })
     if ($selected.Count -eq 0) {
         [System.Windows.MessageBox]::Show('Izaberi aplikacije koje želiš da ukloniš.', 'WOREX TWEAKS', 'OK', 'Information') | Out-Null
