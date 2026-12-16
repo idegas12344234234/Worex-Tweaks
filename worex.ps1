@@ -477,26 +477,22 @@ PowerShell: $($PSVersionTable.PSVersion)
 </Window>
 '@
 
-$reader = New-Object System.Xml.XmlNodeReader $xaml
-$window = [Windows.Markup.XamlReader]::Load($reader)
-
-# Embedded WOREX brand mark (kept inside the script so no extra files are needed).
+# Materialize the embedded brand mark and set its XAML source before WPF parses the view.
 $logoBase64 = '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'
 try {
-    $logoBytes = [Convert]::FromBase64String($logoBase64)
-    $logoStream = New-Object System.IO.MemoryStream(,$logoBytes)
-    $logoBitmap = New-Object System.Windows.Media.Imaging.BitmapImage
-    $logoBitmap.BeginInit()
-    $logoBitmap.CacheOption = [System.Windows.Media.Imaging.BitmapCacheOption]::OnLoad
-    $logoBitmap.StreamSource = $logoStream
-    $logoBitmap.EndInit()
-    $logoBitmap.Freeze()
-    $logoStream.Dispose()
-    $script:WorexLogoBitmap = $logoBitmap
+    $logoDirectory = Join-Path $env:LOCALAPPDATA 'WorexTweaks\Assets'
+    New-Item -ItemType Directory -Path $logoDirectory -Force | Out-Null
+    $logoPath = Join-Path $logoDirectory 'worex-logo.png'
+    [IO.File]::WriteAllBytes($logoPath, [Convert]::FromBase64String($logoBase64))
+    $logoNode = $xaml.SelectSingleNode("//*[local-name()='Image' and @*[local-name()='Name']='WorexLogo']")
+    if (-not $logoNode) { throw 'WorexLogo Image element was not found in XAML.' }
+    $logoNode.SetAttribute('Source', $logoPath)
 } catch {
-    Write-Log "Logo load failed: $($_.Exception.Message)"
+    Write-Log "Logo preparation failed: $($_.Exception.Message)"
 }
 
+$reader = New-Object System.Xml.XmlNodeReader $xaml
+$window = [Windows.Markup.XamlReader]::Load($reader)
 function Find-WorexNamedControl {
     param([System.Windows.DependencyObject]$Root, [string]$Name)
     if (-not $Root) { return $null }
@@ -514,26 +510,6 @@ function Find-WorexNamedControl {
     }
     return $null
 }
-
-# Assign the embedded logo after the window has been rendered.
-$window.Add_ContentRendered({
-    try {
-        $logoControl = $window.FindName('WorexLogo')
-        if (-not $logoControl) {
-            $logoControl = Find-WorexNamedControl -Root $window -Name 'WorexLogo'
-        }
-        if (-not $script:WorexLogoBitmap) { throw 'Embedded logo bitmap was not decoded.' }
-        if (-not $logoControl) { throw 'Header image control was not found.' }
-        $logoControl.Source = $script:WorexLogoBitmap
-        $logoControl.Visibility = [System.Windows.Visibility]::Visible
-        $logoControl.Width = 88
-        $logoControl.Height = 56
-        $logoControl.InvalidateVisual()
-        Write-Log 'WOREX logo displayed in header.'
-    } catch {
-        Write-Log "Logo assignment failed: $($_.Exception.Message)"
-    }
-})
 
 $names = @('StartupPanel','StartupStatus','RefreshStartup','OpenStartupSettings','CpuUsageText','CpuUsageBar','RamUsageText','RamUsageBar','GpuUsageText','GpuUsageBar','PingMonitorText','ThermalMonitorText','InfoText','RefreshInfo','ServiceSearch','RefreshServices','ServiceStatus','ServicesPanel','AppxSearch','RefreshAppx','AppxStatus','AppxPanel','OpenAppsSettings','OpenUpdatePage','CheckWingetUpdates','OpenUpdateHistory','UpdateOutput','FixFlushDns','FixNetworkSettings','FixWindowsUpdate','FixSfc','FixDism','FixWinget','FixOutput','ScanHardware','HardwareOutput','CreateWorexBackup','RefreshWorexBackups','ExportWorexBackup','ImportWorexBackup','BackupStatus','BackupList','RestoreWorexBackup','OpenBackupFolder','TweakCategory','TweakPreset','TweakRefresh','TweakStatus','TweaksPanel','ApplyTweaks','UndoTweaks','InstallCategory','InstallSearch','InstallStatus','AppsPanel','InstallSelected','UpgradeSelected','UninstallSelected','UpgradeAll','RefreshInstalledApps','OpenWingetApps','EnableGameMode','DisableGameDvr','FlushDns','HighPerformance','BalancedPlan','RestoreGameDvr','CreateRestore','RunSfc','RunDism','OpenWindowsUpdate','OpenInstalledApps','GamingMode','GamingPower','GamingXbox','GamingGraphics','GamingScan','GamingOutput','NetworkFlushDns','NetworkInfo','NetworkPing','NetworkSettings','NetworkOutput','PrivacySettings','SecuritySettings','StartupSettings','LogBox','DebloatSearch','DebloatRefresh','DebloatSelectSafe','DebloatStatus','DebloatPanel','DebloatRemove','DebloatOpenSettings')
 foreach ($name in $names) {
