@@ -1,0 +1,162 @@
+{
+  "schemaVersion": 1,
+  "product": "WOREX TWEAKS",
+  "featureAreas": [
+    {
+      "id": "install",
+      "name": "Install / App Manager",
+      "module": "Worex.Install",
+      "status": "prototype",
+      "capabilities": [
+        "catalog",
+        "search",
+        "multi-select",
+        "install",
+        "uninstall",
+        "upgrade",
+        "installed detection",
+        "source repair"
+      ]
+    },
+    {
+      "id": "tweaks",
+      "name": "Tweaks",
+      "module": "Worex.Tweaks",
+      "status": "prototype",
+      "capabilities": [
+        "essential preset",
+        "standard preset",
+        "advanced preset",
+        "risk labels",
+        "state detection",
+        "apply queue",
+        "undo"
+      ]
+    },
+    {
+      "id": "config",
+      "name": "Config & Fixes",
+      "module": "Worex.Maintenance",
+      "status": "prototype",
+      "capabilities": [
+        "SFC",
+        "DISM",
+        "network diagnostics",
+        "Windows Update repair",
+        "WinGet diagnostics",
+        "system shortcuts"
+      ]
+    },
+    {
+      "id": "updates",
+      "name": "Windows Updates",
+      "module": "Worex.Updates",
+      "status": "prototype",
+      "capabilities": [
+        "update status",
+        "update history",
+        "supported policy controls",
+        "restore defaults"
+      ]
+    },
+    {
+      "id": "services",
+      "name": "Services Manager",
+      "module": "Worex.Services",
+      "status": "read-only-prototype",
+      "capabilities": [
+        "inventory",
+        "search",
+        "status",
+        "startup type",
+        "guarded apply",
+        "undo"
+      ]
+    },
+    {
+      "id": "appx",
+      "name": "AppX Manager",
+      "module": "Worex.Appx",
+      "status": "read-only-prototype",
+      "capabilities": [
+        "inventory",
+        "search",
+        "classification",
+        "selective removal",
+        "reinstall where supported"
+      ]
+    },
+    {
+      "id": "gaming",
+      "name": "Gaming",
+      "module": "Worex.Gaming",
+      "status": "prototype",
+      "capabilities": [
+        "Game Mode",
+        "capture settings",
+        "power plans",
+        "per-game profiles",
+        "GPU vendor guidance"
+      ]
+    },
+    {
+      "id": "privacy",
+      "name": "Privacy",
+      "module": "Worex.Privacy",
+      "status": "prototype",
+      "capabilities": [
+        "privacy controls",
+        "telemetry choices",
+        "diagnostics",
+        "undo"
+      ]
+    },
+    {
+      "id": "hardware",
+      "name": "Hardware & Drivers",
+      "module": "Worex.Hardware",
+      "status": "prototype",
+      "capabilities": [
+        "CPU",
+        "GPU",
+        "RAM",
+        "storage",
+        "network adapters",
+        "driver inventory"
+      ]
+    },
+    {
+      "id": "backup",
+      "name": "Backup & Restore",
+      "module": "Worex.Backup",
+      "status": "planned",
+      "capabilities": [
+        "restore point",
+        "registry snapshots",
+        "settings export",
+        "settings import",
+        "restore"
+      ]
+    },
+    {
+      "id": "iso",
+      "name": "Windows ISO / MicroWin",
+      "module": "Worex.ISO",
+      "status": "planned",
+      "capabilities": [
+        "official ISO workflow",
+        "image verification",
+        "component selection",
+        "driver integration",
+        "ISO output"
+      ]
+    }
+  ],
+  "safety": {
+    "noSilentChanges": true,
+    "neverDisableSecuritySilently": true,
+    "backupBeforeSupportedChanges": true,
+    "explicitConfirmationForHighRisk": true,
+    "noTelemetryByDefault": true
+  }
+}
