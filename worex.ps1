@@ -63,7 +63,7 @@ PowerShell: $($PSVersionTable.PSVersion)
 [xml]$xaml = @'
 <Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="WOREX TWEAKS" Height="740" Width="1320" MinHeight="650" MinWidth="1100"
+        Title="WOREX TWEAKS" Height="900" Width="1600" MinHeight="700" MinWidth="1150" WindowState="Maximized"
         WindowStartupLocation="CenterScreen" Background="#080B12" Foreground="#EAF2FF">
   <Window.Resources>
     <Style TargetType="Button">
