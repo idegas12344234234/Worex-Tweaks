@@ -216,6 +216,42 @@ PowerShell: $($PSVersionTable.PSVersion)
           </WrapPanel>
         </StackPanel>
       </TabItem>
+      <TabItem Header="Services">
+        <Grid Margin="14"><Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+          <StackPanel Grid.Row="0"><TextBlock Text="Windows Services Manager" FontSize="22" FontWeight="Bold" Margin="0,0,0,8"/>
+            <TextBlock Text="Pregled servisa i statusa. Ova verzija je read-only i ne menja Windows servise." Foreground="#9CB2CF" TextWrapping="Wrap" Margin="0,0,0,10"/>
+            <DockPanel><TextBox x:Name="ServiceSearch" MinWidth="250" Padding="8" Background="#101827" Foreground="#EAF2FF" BorderBrush="#29415F"/><Button x:Name="RefreshServices" Content="REFRESH SERVICES"/></DockPanel></StackPanel>
+          <TextBlock x:Name="ServiceStatus" Grid.Row="1" Text="Učitavanje servisa..." Foreground="#8FA9C9" Margin="0,8"/>
+          <Border Grid.Row="2" Background="#0D1420" BorderBrush="#1D2B40" BorderThickness="1" CornerRadius="6" Padding="8"><ScrollViewer VerticalScrollBarVisibility="Auto"><StackPanel x:Name="ServicesPanel"/></ScrollViewer></Border>
+        </Grid>
+      </TabItem>
+      <TabItem Header="AppX Manager">
+        <Grid Margin="14"><Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+          <StackPanel Grid.Row="0"><TextBlock Text="Windows AppX inventory" FontSize="22" FontWeight="Bold" Margin="0,0,0,8"/>
+            <TextBlock Text="Pregled instaliranih Windows paketa. U ovoj verziji nema automatskog uklanjanja." Foreground="#9CB2CF" TextWrapping="Wrap" Margin="0,0,0,10"/>
+            <WrapPanel><TextBox x:Name="AppxSearch" Width="280" Padding="8" Background="#101827" Foreground="#EAF2FF"/><Button x:Name="RefreshAppx" Content="SCAN APPX PACKAGES"/><Button x:Name="OpenAppsSettings" Content="APPS SETTINGS"/></WrapPanel></StackPanel>
+          <TextBlock x:Name="AppxStatus" Grid.Row="1" Text="Klikni Scan AppX Packages." Foreground="#8FA9C9" Margin="0,8"/>
+          <Border Grid.Row="2" Background="#0D1420" BorderBrush="#1D2B40" BorderThickness="1" CornerRadius="6" Padding="8"><ScrollViewer VerticalScrollBarVisibility="Auto"><StackPanel x:Name="AppxPanel"/></ScrollViewer></Border>
+        </Grid>
+      </TabItem>
+      <TabItem Header="Updates"><StackPanel Margin="16">
+        <TextBlock Text="Windows Update Manager" FontSize="22" FontWeight="Bold" Margin="0,0,0,8"/>
+        <TextBlock Text="Pristup Windows Update podešavanjima i provera Winget nadogradnji. WOREX ne isključuje bezbednosna ažuriranja." Foreground="#9CB2CF" TextWrapping="Wrap" Margin="0,0,0,12"/>
+        <WrapPanel><Button x:Name="OpenUpdatePage" Content="OPEN WINDOWS UPDATE"/><Button x:Name="CheckWingetUpdates" Content="CHECK APP UPDATES"/><Button x:Name="OpenUpdateHistory" Content="UPDATE HISTORY"/></WrapPanel>
+        <TextBlock x:Name="UpdateOutput" Text="Rezultati provere biće prikazani ovde." Background="#101827" Padding="12" Margin="5,14" TextWrapping="Wrap" FontFamily="Consolas"/>
+      </StackPanel></TabItem>
+      <TabItem Header="Config &amp; Fixes"><StackPanel Margin="16">
+        <TextBlock Text="Configuration &amp; fixes" FontSize="22" FontWeight="Bold" Margin="0,0,0,8"/>
+        <TextBlock Text="Alati za dijagnostiku i popravku Windows-a." Foreground="#9CB2CF" TextWrapping="Wrap" Margin="0,0,0,12"/>
+        <WrapPanel><Button x:Name="FixFlushDns" Content="FLUSH DNS"/><Button x:Name="FixNetworkSettings" Content="NETWORK SETTINGS"/><Button x:Name="FixWindowsUpdate" Content="WINDOWS UPDATE"/><Button x:Name="FixSfc" Content="RUN SFC"/><Button x:Name="FixDism" Content="RUN DISM"/><Button x:Name="FixWinget" Content="WINGET DIAGNOSTICS"/></WrapPanel>
+        <TextBlock x:Name="FixOutput" Text="Izaberi alat za dijagnostiku." Background="#101827" Padding="12" Margin="5,14" TextWrapping="Wrap" FontFamily="Consolas"/>
+      </StackPanel></TabItem>
+      <TabItem Header="Hardware"><StackPanel Margin="16">
+        <TextBlock Text="Driver &amp; Hardware overview" FontSize="22" FontWeight="Bold" Margin="0,0,0,8"/>
+        <TextBlock Text="Pregled CPU, GPU, RAM, diskova i mrežnih adaptera. Ne instalira niti menja drajvere." Foreground="#9CB2CF" TextWrapping="Wrap" Margin="0,0,0,12"/>
+        <Button x:Name="ScanHardware" Content="SCAN HARDWARE" HorizontalAlignment="Left"/>
+        <TextBox x:Name="HardwareOutput" Background="#101827" Foreground="#B9D2F2" BorderThickness="0" FontFamily="Consolas" IsReadOnly="True" TextWrapping="Wrap" Height="300" Margin="5,12"/>
+      </StackPanel></TabItem>
       <TabItem Header="About">
         <StackPanel Margin="16">
           <TextBlock Text="About WOREX TWEAKS" FontSize="22" FontWeight="Bold" Margin="0,0,0,10"/>
@@ -238,12 +274,42 @@ PowerShell: $($PSVersionTable.PSVersion)
 $reader = New-Object System.Xml.XmlNodeReader $xaml
 $window = [Windows.Markup.XamlReader]::Load($reader)
 
-$names = @('InfoText','RefreshInfo','TweakCategory','TweakPreset','TweakRefresh','TweakStatus','TweaksPanel','ApplyTweaks','UndoTweaks','InstallCategory','InstallSearch','InstallStatus','AppsPanel','InstallSelected','UpgradeAll','OpenWingetApps','EnableGameMode','DisableGameDvr','FlushDns','HighPerformance','BalancedPlan','RestoreGameDvr','CreateRestore','RunSfc','RunDism','OpenWindowsUpdate','OpenInstalledApps','GamingMode','GamingPower','GamingXbox','GamingGraphics','NetworkFlushDns','NetworkInfo','NetworkPing','NetworkSettings','NetworkOutput','PrivacySettings','SecuritySettings','StartupSettings','LogBox')
+$names = @('InfoText','RefreshInfo','ServiceSearch','RefreshServices','ServiceStatus','ServicesPanel','AppxSearch','RefreshAppx','AppxStatus','AppxPanel','OpenAppsSettings','OpenUpdatePage','CheckWingetUpdates','OpenUpdateHistory','UpdateOutput','FixFlushDns','FixNetworkSettings','FixWindowsUpdate','FixSfc','FixDism','FixWinget','FixOutput','ScanHardware','HardwareOutput','TweakCategory','TweakPreset','TweakRefresh','TweakStatus','TweaksPanel','ApplyTweaks','UndoTweaks','InstallCategory','InstallSearch','InstallStatus','AppsPanel','InstallSelected','UpgradeAll','OpenWingetApps','EnableGameMode','DisableGameDvr','FlushDns','HighPerformance','BalancedPlan','RestoreGameDvr','CreateRestore','RunSfc','RunDism','OpenWindowsUpdate','OpenInstalledApps','GamingMode','GamingPower','GamingXbox','GamingGraphics','NetworkFlushDns','NetworkInfo','NetworkPing','NetworkSettings','NetworkOutput','PrivacySettings','SecuritySettings','StartupSettings','LogBox')
 foreach ($name in $names) { Set-Variable -Name $name -Value $window.FindName($name) -Scope Script }
 $script:LogBox = $LogBox
 
 $RefreshInfo.Add_Click({ Refresh-SystemInfo; Write-Log 'System information refreshed.' })
 
+function Refresh-ServiceInventory {
+  $script:ServicesPanel.Children.Clear(); $q=[string]$script:ServiceSearch.Text
+  try { $items=@(Get-Service | Where-Object { $_.Name -like "*$q*" -or $_.DisplayName -like "*$q*" } | Sort-Object DisplayName)
+    foreach($svc in $items){ $line=New-Object System.Windows.Controls.TextBlock; $line.Text="{0} | {1} | {2}" -f $svc.DisplayName,$svc.Name,$svc.Status; $line.Foreground=[System.Windows.Media.Brushes]::LightSteelBlue; $line.Margin="4,4,4,4"; $script:ServicesPanel.Children.Add($line) | Out-Null }
+    $script:ServiceStatus.Text="$($items.Count) servisa • samo pregled, bez izmena."
+  } catch { $script:ServiceStatus.Text=$_.Exception.Message }
+}
+$script:RefreshServices.Add_Click({ Refresh-ServiceInventory })
+$script:ServiceSearch.Add_TextChanged({ Refresh-ServiceInventory })
+function Refresh-AppxInventory {
+  $script:AppxPanel.Children.Clear(); $q=[string]$script:AppxSearch.Text
+  try { $items=@(Get-AppxPackage | Where-Object { $_.Name -like "*$q*" -or $_.PackageFullName -like "*$q*" } | Sort-Object Name)
+    foreach($pkg in $items){ $line=New-Object System.Windows.Controls.TextBlock; $line.Text=("{0} | Version: {1}" -f $pkg.Name,$pkg.Version); $line.Foreground=[System.Windows.Media.Brushes]::LightSteelBlue; $line.Margin="4,4,4,4"; $script:AppxPanel.Children.Add($line) | Out-Null }
+    $script:AppxStatus.Text="$($items.Count) paketa • pregled trenutnog korisnika."
+  } catch { $script:AppxStatus.Text=$_.Exception.Message }
+}
+$script:RefreshAppx.Add_Click({ Refresh-AppxInventory })
+$script:AppxSearch.Add_TextChanged({ Refresh-AppxInventory })
+$script:OpenAppsSettings.Add_Click({ Start-Process "ms-settings:appsfeatures" })
+$script:OpenUpdatePage.Add_Click({ Start-Process "ms-settings:windowsupdate" })
+$script:OpenUpdateHistory.Add_Click({ Start-Process "ms-settings:windowsupdate-history" })
+$script:CheckWingetUpdates.Add_Click({ try { if(-not (Get-Command winget -ErrorAction SilentlyContinue)){throw "winget nije pronađen"}; $script:UpdateOutput.Text=(& winget upgrade 2>&1 | Out-String); Write-Log "Winget update check completed." } catch { $script:UpdateOutput.Text=$_.Exception.Message } })
+$script:FixFlushDns.Add_Click({ try { & ipconfig /flushdns | Out-Null; $script:FixOutput.Text="DNS cache flush komanda je izvršena."; Write-Log "DNS cache flushed." } catch { $script:FixOutput.Text=$_.Exception.Message } })
+$script:FixNetworkSettings.Add_Click({ Start-Process "ms-settings:network-status" })
+$script:FixWindowsUpdate.Add_Click({ Start-Process "ms-settings:windowsupdate" })
+$script:FixSfc.Add_Click({ $script:RunSfc.RaiseEvent([System.Windows.RoutedEventArgs]::new([System.Windows.Controls.Primitives.ButtonBase]::ClickEvent)) })
+$script:FixDism.Add_Click({ $script:RunDism.RaiseEvent([System.Windows.RoutedEventArgs]::new([System.Windows.Controls.Primitives.ButtonBase]::ClickEvent)) })
+$script:FixWinget.Add_Click({ try { $cmd=Get-Command winget -ErrorAction Stop; $script:FixOutput.Text=("Path: {0}`nVersion: {1}" -f $cmd.Source,(& winget --version 2>&1 | Out-String)); Write-Log "Winget diagnostics completed." } catch { $script:FixOutput.Text=$_.Exception.Message } })
+$script:ScanHardware.Add_Click({ try { $cpu=Get-CimInstance Win32_Processor | Select-Object -First 1; $gpu=Get-CimInstance Win32_VideoController; $os=Get-CimInstance Win32_OperatingSystem; $disks=Get-CimInstance Win32_DiskDrive; $nics=Get-CimInstance Win32_NetworkAdapter | Where-Object { $_.PhysicalAdapter -and $_.NetEnabled }; $out=@("CPU: $($cpu.Name)","RAM: $([math]::Round($os.TotalVisibleMemorySize/1MB,1)) GB"); foreach($g in $gpu){$out+= "GPU: $($g.Name)"}; foreach($d in $disks){$out+= "Disk: $($d.Model) - $([math]::Round($d.Size/1GB,1)) GB"}; foreach($n in $nics){$out+= "Network: $($n.Name)"}; $script:HardwareOutput.Text=$out -join [Environment]::NewLine; Write-Log "Hardware inventory completed." } catch { $script:HardwareOutput.Text=$_.Exception.Message } })
+Refresh-ServiceInventory
 $script:TweakCatalog = @(
     @{ Id='GameMode'; Name='Enable Windows Game Mode'; Category='Gaming'; Description='Uključuje Windows Game Mode za fokusiranje sistemskih resursa na aktivnu igru.'; Risk='Low'; Path='HKCU:\Software\Microsoft\GameBar'; NameValue='AutoGameModeEnabled'; Kind='DWord'; Value=1 },
     @{ Id='GameDvrOff'; Name='Disable Game DVR capture'; Category='Gaming'; Description='Isključuje pozadinsko Game DVR snimanje. Ne utiče na sve third-party snimače.'; Risk='Low'; Path='HKCU:\System\GameConfigStore'; NameValue='GameDVR_Enabled'; Kind='DWord'; Value=0 },
