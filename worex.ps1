@@ -166,6 +166,7 @@ PowerShell: $($PSVersionTable.PSVersion)
               <RowDefinition Height="Auto"/>
               <RowDefinition Height="Auto"/>
               <RowDefinition Height="Auto"/>
+              <RowDefinition Height="Auto"/>
             </Grid.RowDefinitions>
             <Grid Grid.Row="0" Margin="0,0,0,18">
               <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="2*"/></Grid.ColumnDefinitions>
@@ -190,8 +191,7 @@ PowerShell: $($PSVersionTable.PSVersion)
                 <StackPanel><TextBlock Text="PRIVACY &amp; SECURITY" Foreground="#8FA9C9" FontSize="10" FontWeight="Bold"/><TextBlock Text="PROTECTED" Foreground="#35D49A" FontSize="22" FontWeight="Bold" Margin="0,8,0,2"/><TextBlock Text="No silent security changes" Foreground="#91A9C7" FontSize="11"/></StackPanel>
               </Border>
             </Grid>
-            <StackPanel Grid.Row="2" Margin="0,0,0,18">
-              <Border Background="#111D30" BorderBrush="#24466D" BorderThickness="1" CornerRadius="12" Padding="16" Margin="0,0,0,12" MinHeight="94">
+            <Border Grid.Row="2" Background="#111D30" BorderBrush="#24466D" BorderThickness="1" CornerRadius="12" Padding="16" Margin="0,0,0,12" MinHeight="94">
                 <Grid VerticalAlignment="Center">
                   <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
                   <StackPanel Grid.Column="0" Margin="4,0,14,0"><TextBlock Text="CPU LOAD" Foreground="#8FA9C9" FontSize="10" FontWeight="Bold"/><TextBlock x:Name="CpuUsageText" Text="-- %" Foreground="#2695FF" FontSize="25" FontWeight="Bold" Margin="0,5,0,7"/><ProgressBar x:Name="CpuUsageBar" Height="7" Minimum="0" Maximum="100" Value="0" Background="#0A1424" Foreground="#168BFF"/></StackPanel>
@@ -199,7 +199,7 @@ PowerShell: $($PSVersionTable.PSVersion)
                   <StackPanel Grid.Column="2" Margin="4,0,4,0"><TextBlock Text="GPU LOAD" Foreground="#8FA9C9" FontSize="10" FontWeight="Bold"/><TextBlock x:Name="GpuUsageText" Text="N/A" Foreground="#2695FF" FontSize="25" FontWeight="Bold" Margin="0,5,0,7"/><ProgressBar x:Name="GpuUsageBar" Height="7" Minimum="0" Maximum="100" Value="0" Background="#0A1424" Foreground="#168BFF"/></StackPanel>
                 </Grid>
               </Border>
-              <Grid>
+            <Grid Grid.Row="3" Margin="0,0,0,18">
                 <Grid.ColumnDefinitions><ColumnDefinition Width="1.55*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
                 <Border Grid.Column="0" Background="#111D30" BorderBrush="#24466D" BorderThickness="1" CornerRadius="12" Padding="18" Margin="0,0,12,0">
                   <StackPanel>
@@ -217,8 +217,7 @@ PowerShell: $($PSVersionTable.PSVersion)
                   </StackPanel>
                 </Border>
               </Grid>
-            </StackPanel>
-            <Grid Grid.Row="3">
+            <Grid Grid.Row="4">
               <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
               <Border Grid.Column="0" Background="#0D1728" BorderBrush="#24466D" BorderThickness="1" CornerRadius="12" Padding="16" Margin="0,0,12,0">
                 <StackPanel><TextBlock Text="QUICK ACTIONS" Foreground="#2695FF" FontWeight="Bold" FontSize="13" Margin="0,0,0,8"/><TextBlock Text="•  Gaming optimizations&#10;•  Install applications&#10;•  Windows maintenance&#10;•  Network diagnostics" TextWrapping="Wrap" LineHeight="25"/></StackPanel>
