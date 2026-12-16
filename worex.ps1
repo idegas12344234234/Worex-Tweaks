@@ -93,8 +93,10 @@ PowerShell: $($PSVersionTable.PSVersion)
     <Style TargetType="TabItem">
       <Setter Property="Foreground" Value="#B8CBE3"/>
       <Setter Property="Background" Value="#111B2B"/>
-      <Setter Property="Padding" Value="17,12"/>
-      <Setter Property="Margin" Value="3,3,3,7"/>
+      <Setter Property="Padding" Value="14,11"/>
+      <Setter Property="Width" Value="158"/>
+      <Setter Property="HorizontalContentAlignment" Value="Left"/>
+      <Setter Property="Margin" Value="3,3,8,3"/>
       <Setter Property="FontWeight" Value="SemiBold"/>
       <Setter Property="FontSize" Value="12"/>
       <Setter Property="Template">
@@ -125,9 +127,9 @@ PowerShell: $($PSVersionTable.PSVersion)
       <Setter Property="Foreground" Value="#EAF2FF"/>
     </Style>
   </Window.Resources>
-  <Grid Margin="22">
-    <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="125"/></Grid.RowDefinitions>
-    <Border Grid.Row="0" Background="#101827" BorderBrush="#1B3452" BorderThickness="1" CornerRadius="14" Padding="22" Margin="0,0,0,16">
+  <Grid Margin="18">
+    <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="105"/></Grid.RowDefinitions>
+    <Border Grid.Row="0" Background="#101827" BorderBrush="#1B3452" BorderThickness="1" CornerRadius="14" Padding="18" Margin="0,0,0,12">
       <DockPanel>
         <StackPanel>
           <TextBlock Text="WOREX TWEAKS" FontSize="31" FontWeight="Bold" Foreground="#168BFF"/>
@@ -136,7 +138,7 @@ PowerShell: $($PSVersionTable.PSVersion)
         <TextBlock DockPanel.Dock="Right" Text="WOREX PERFORMANCE SUITE" Foreground="#6483A8" FontWeight="SemiBold" VerticalAlignment="Center"/>
       </DockPanel>
     </Border>
-    <TabControl Grid.Row="1" Background="#080B12" BorderBrush="#1D2B40" Padding="5">
+    <TabControl Grid.Row="1" TabStripPlacement="Left" Background="#080B12" BorderBrush="#1D2B40" Padding="5">
       <TabItem Header="Dashboard">
         <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
           <Grid Margin="20">
