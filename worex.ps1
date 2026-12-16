@@ -460,6 +460,13 @@ PowerShell: $($PSVersionTable.PSVersion)
       </TabItem>
       <TabItem Header="About">
         <StackPanel Margin="16">
+          <Border Background="#101827" BorderBrush="#23344B" BorderThickness="1" CornerRadius="14" Padding="18" Margin="0,0,0,16">
+            <StackPanel HorizontalAlignment="Center">
+              <Image Source="$logoPath" Width="150" Height="92" Stretch="Uniform" Margin="0,0,0,12"/>
+              <TextBlock Text="WOREX TWEAKS" FontSize="25" FontWeight="Bold" Foreground="#168BFF" HorizontalAlignment="Center"/>
+              <TextBlock Text="WOREX PERFORMANCE SUITE" FontSize="11" Foreground="#8FA9C9" HorizontalAlignment="Center" Margin="0,5,0,0"/>
+            </StackPanel>
+          </Border>
           <TextBlock Text="About WOREX TWEAKS" FontSize="22" FontWeight="Bold" Margin="0,0,0,10"/>
           <TextBlock TextWrapping="Wrap" Foreground="#B6C8E0" Text="WOREX TWEAKS je PowerShell alat za pregled sistema, instalaciju odabranih aplikacija i osnovno održavanje Windows-a. Ovo je početna verzija; podešavanja za NVIDIA, AMD, FiveM i Fortnite biće dodavana i testirana postepeno."/>
           <TextBlock Text="Log fajl:" FontWeight="Bold" Margin="0,18,0,4"/>
@@ -493,6 +500,7 @@ try {
 
 $reader = New-Object System.Xml.XmlNodeReader $xaml
 $window = [Windows.Markup.XamlReader]::Load($reader)
+try { $window.Icon = [System.Windows.Media.Imaging.BitmapFrame]::Create([Uri]$logoPath) } catch { Write-Log "Window icon setup failed: $($_.Exception.Message)" }
 function Find-WorexNamedControl {
     param([System.Windows.DependencyObject]$Root, [string]$Name)
     if (-not $Root) { return $null }
