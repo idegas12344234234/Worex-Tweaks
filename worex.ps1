@@ -142,62 +142,64 @@ PowerShell: $($PSVersionTable.PSVersion)
     </Border>
     <TabControl x:Name="MainTabs" Grid.Row="1" TabStripPlacement="Left" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch" Background="#080B12" BorderBrush="#1D2B40" Padding="5" ClipToBounds="False">
       <TabItem Header="Dashboard">
-        <ScrollViewer HorizontalAlignment="Stretch" VerticalAlignment="Stretch" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
-          <Grid Margin="20" HorizontalAlignment="Stretch">
+        <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+          <Grid Margin="20">
             <Grid.RowDefinitions>
               <RowDefinition Height="Auto"/>
               <RowDefinition Height="Auto"/>
               <RowDefinition Height="Auto"/>
-              <RowDefinition Height="*"/>
+              <RowDefinition Height="Auto"/>
             </Grid.RowDefinitions>
-            <DockPanel Grid.Row="0" Margin="0,0,0,20">
-              <StackPanel>
-                <TextBlock Text="Welcome to WOREX" FontSize="29" FontWeight="Bold" Foreground="#168BFF"/>
-                <TextBlock Text="Centralni pregled sistema, hardvera i osnovnih alata." FontSize="13" Foreground="#91A9C7" Margin="0,5,0,0"/>
+            <Grid Grid.Row="0" Margin="0,0,0,18">
+              <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="2*"/></Grid.ColumnDefinitions>
+              <StackPanel Grid.Column="0" VerticalAlignment="Center">
+                <TextBlock Text="Welcome back to WOREX" FontSize="30" FontWeight="Bold" Foreground="#2695FF"/>
+                <TextBlock Text="Your PC performance at a glance." FontSize="13" Foreground="#91A9C7" Margin="0,5,0,0"/>
               </StackPanel>
-              <Button x:Name="RefreshInfo" Content="⟳  REFRESH SYSTEM" DockPanel.Dock="Right" VerticalAlignment="Center" Padding="20,13"/>
-            </DockPanel>
+              <Button x:Name="RefreshInfo" Grid.Column="1" Content="⟳  RESCAN SYSTEM" HorizontalAlignment="Stretch" VerticalAlignment="Center" Height="44" FontSize="12"/>
+            </Grid>
             <Grid Grid.Row="1" Margin="0,0,0,18">
               <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
-              <Border Grid.Column="0" Background="#101827" BorderBrush="#233B59" BorderThickness="1" CornerRadius="10" Padding="17" Margin="0,0,10,0">
-                <StackPanel><TextBlock Text="SYSTEM STATUS" Foreground="#8FA9C9" FontSize="11" FontWeight="Bold"/><TextBlock Text="READY" Foreground="#35D49A" FontSize="23" FontWeight="Bold" Margin="0,8,0,0"/><TextBlock Text="WOREX engine active" Foreground="#91A9C7" FontSize="11"/></StackPanel>
+              <Border Grid.Column="0" Background="#111D30" BorderBrush="#24466D" BorderThickness="1" CornerRadius="12" Padding="17" Margin="0,0,10,0">
+                <StackPanel><TextBlock Text="SYSTEM STATUS" Foreground="#8FA9C9" FontSize="10" FontWeight="Bold"/><TextBlock Text="OPTIMIZED" Foreground="#35D49A" FontSize="22" FontWeight="Bold" Margin="0,8,0,2"/><TextBlock Text="WOREX engine is running" Foreground="#91A9C7" FontSize="11"/></StackPanel>
               </Border>
-              <Border Grid.Column="1" Background="#101827" BorderBrush="#233B59" BorderThickness="1" CornerRadius="10" Padding="17" Margin="0,0,10,0">
-                <StackPanel><TextBlock Text="OPERATING SYSTEM" Foreground="#8FA9C9" FontSize="11" FontWeight="Bold"/><TextBlock Text="WINDOWS 11" Foreground="#EAF2FF" FontSize="21" FontWeight="Bold" Margin="0,8,0,0"/><TextBlock Text="System details below" Foreground="#91A9C7" FontSize="11"/></StackPanel>
+              <Border Grid.Column="1" Background="#111D30" BorderBrush="#24466D" BorderThickness="1" CornerRadius="12" Padding="17" Margin="0,0,10,0">
+                <StackPanel><TextBlock Text="OPERATING SYSTEM" Foreground="#8FA9C9" FontSize="10" FontWeight="Bold"/><TextBlock Text="WINDOWS" Foreground="#2695FF" FontSize="22" FontWeight="Bold" Margin="0,8,0,2"/><TextBlock Text="System information detected" Foreground="#91A9C7" FontSize="11"/></StackPanel>
               </Border>
-              <Border Grid.Column="2" Background="#101827" BorderBrush="#233B59" BorderThickness="1" CornerRadius="10" Padding="17" Margin="0,0,10,0">
-                <StackPanel><TextBlock Text="GAMING" Foreground="#8FA9C9" FontSize="11" FontWeight="Bold"/><TextBlock Text="TOOLS" Foreground="#168BFF" FontSize="23" FontWeight="Bold" Margin="0,8,0,0"/><TextBlock Text="Optimization &amp; diagnostics" Foreground="#91A9C7" FontSize="11"/></StackPanel>
+              <Border Grid.Column="2" Background="#111D30" BorderBrush="#24466D" BorderThickness="1" CornerRadius="12" Padding="17" Margin="0,0,10,0">
+                <StackPanel><TextBlock Text="GAMING" Foreground="#8FA9C9" FontSize="10" FontWeight="Bold"/><TextBlock Text="GAME READY" Foreground="#2695FF" FontSize="22" FontWeight="Bold" Margin="0,8,0,2"/><TextBlock Text="Optimization and diagnostics" Foreground="#91A9C7" FontSize="11"/></StackPanel>
               </Border>
-              <Border Grid.Column="3" Background="#101827" BorderBrush="#233B59" BorderThickness="1" CornerRadius="10" Padding="17">
-                <StackPanel><TextBlock Text="PRIVACY &amp; SAFETY" Foreground="#8FA9C9" FontSize="11" FontWeight="Bold"/><TextBlock Text="PROTECTED" Foreground="#35D49A" FontSize="21" FontWeight="Bold" Margin="0,8,0,0"/><TextBlock Text="No silent security changes" Foreground="#91A9C7" FontSize="11"/></StackPanel>
+              <Border Grid.Column="3" Background="#111D30" BorderBrush="#24466D" BorderThickness="1" CornerRadius="12" Padding="17">
+                <StackPanel><TextBlock Text="PRIVACY &amp; SECURITY" Foreground="#8FA9C9" FontSize="10" FontWeight="Bold"/><TextBlock Text="PROTECTED" Foreground="#35D49A" FontSize="22" FontWeight="Bold" Margin="0,8,0,2"/><TextBlock Text="No silent security changes" Foreground="#91A9C7" FontSize="11"/></StackPanel>
               </Border>
             </Grid>
             <Grid Grid.Row="2" Margin="0,0,0,18">
-              <Grid.ColumnDefinitions><ColumnDefinition Width="1.65*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
-              <Border Grid.Column="0" Background="#101827" BorderBrush="#233B59" BorderThickness="1" CornerRadius="10" Padding="18" Margin="0,0,10,0">
+              <Grid.ColumnDefinitions><ColumnDefinition Width="1.55*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+              <Border Grid.Column="0" Background="#111D30" BorderBrush="#24466D" BorderThickness="1" CornerRadius="12" Padding="18" Margin="0,0,12,0">
                 <StackPanel>
-                  <TextBlock Text="SYSTEM OVERVIEW" FontSize="14" FontWeight="Bold" Foreground="#168BFF" Margin="0,0,0,12"/>
-                  <TextBlock x:Name="InfoText" FontFamily="Consolas" FontSize="14" Background="#0B1220" Padding="17" TextWrapping="Wrap" LineHeight="24"/>
+                  <TextBlock Text="SYSTEM OVERVIEW" FontSize="14" FontWeight="Bold" Foreground="#2695FF" Margin="0,0,0,13"/>
+                  <TextBlock x:Name="InfoText" FontFamily="Consolas" FontSize="13" Background="#0A1424" Padding="17" TextWrapping="Wrap" LineHeight="24"/>
                 </StackPanel>
               </Border>
-              <Border Grid.Column="1" Background="#101827" BorderBrush="#233B59" BorderThickness="1" CornerRadius="10" Padding="18">
+              <Border Grid.Column="1" Background="#111D30" BorderBrush="#24466D" BorderThickness="1" CornerRadius="12" Padding="18">
                 <StackPanel>
-                  <TextBlock Text="QUICK ACTIONS" FontSize="14" FontWeight="Bold" Foreground="#168BFF" Margin="0,0,0,12"/>
-                  <TextBlock Text="Najčešće korišćeni alati" Foreground="#91A9C7" Margin="0,0,0,8"/>
-                  <TextBlock Text="•  Gaming optimizations" Margin="0,7" FontSize="13"/>
-                  <TextBlock Text="•  Install applications" Margin="0,7" FontSize="13"/>
-                  <TextBlock Text="•  Windows maintenance" Margin="0,7" FontSize="13"/>
-                  <TextBlock Text="•  Network diagnostics" Margin="0,7" FontSize="13"/>
-                  <TextBlock Text="Izaberi odgovarajuću karticu u navigaciji iznad." Foreground="#91A9C7" TextWrapping="Wrap" Margin="0,12,0,0"/>
+                  <TextBlock Text="SMART RECOMMENDATIONS" FontSize="14" FontWeight="Bold" Foreground="#2695FF" Margin="0,0,0,10"/>
+                  <TextBlock Text="Review these areas to keep your PC running smoothly." Foreground="#91A9C7" TextWrapping="Wrap" Margin="0,0,0,8"/>
+                  <Border Background="#0A1424" CornerRadius="8" Padding="12" Margin="0,5"><StackPanel><TextBlock Text="Startup applications" FontWeight="SemiBold"/><TextBlock Text="Review apps that launch with Windows." Foreground="#91A9C7" FontSize="11" Margin="0,4,0,0"/></StackPanel></Border>
+                  <Border Background="#0A1424" CornerRadius="8" Padding="12" Margin="0,5"><StackPanel><TextBlock Text="Windows maintenance" FontWeight="SemiBold"/><TextBlock Text="Check system files and update status." Foreground="#91A9C7" FontSize="11" Margin="0,4,0,0"/></StackPanel></Border>
+                  <Border Background="#0A1424" CornerRadius="8" Padding="12" Margin="0,5"><StackPanel><TextBlock Text="Gaming configuration" FontWeight="SemiBold"/><TextBlock Text="Review Game Mode and graphics settings." Foreground="#91A9C7" FontSize="11" Margin="0,4,0,0"/></StackPanel></Border>
                 </StackPanel>
               </Border>
             </Grid>
-            <Border Grid.Row="3" Background="#0D1420" BorderBrush="#233B59" BorderThickness="1" CornerRadius="10" Padding="16">
-              <StackPanel>
-                <TextBlock Text="BEFORE YOU TWEAK" Foreground="#168BFF" FontWeight="Bold" FontSize="12"/>
-                <TextBlock Text="Pre većih promena napravi backup ili restore point. Svaka optimizacija zavisi od konfiguracije računara; WOREX ne obećava automatsko povećanje FPS-a ili smanjenje pinga." Foreground="#A9BED8" TextWrapping="Wrap" Margin="0,8,0,0" FontSize="12"/>
-              </StackPanel>
-            </Border>
+            <Grid Grid.Row="3">
+              <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+              <Border Grid.Column="0" Background="#0D1728" BorderBrush="#24466D" BorderThickness="1" CornerRadius="12" Padding="16" Margin="0,0,12,0">
+                <StackPanel><TextBlock Text="QUICK ACTIONS" Foreground="#2695FF" FontWeight="Bold" FontSize="13" Margin="0,0,0,8"/><TextBlock Text="•  Gaming optimizations&#10;•  Install applications&#10;•  Windows maintenance&#10;•  Network diagnostics" TextWrapping="Wrap" LineHeight="25"/></StackPanel>
+              </Border>
+              <Border Grid.Column="1" Background="#0D1728" BorderBrush="#24466D" BorderThickness="1" CornerRadius="12" Padding="16">
+                <StackPanel><TextBlock Text="BEFORE YOU OPTIMIZE" Foreground="#2695FF" FontWeight="Bold" FontSize="13" Margin="0,0,0,8"/><TextBlock Text="Create a restore point before major changes. Performance depends on your hardware, drivers and games. WOREX does not guarantee FPS or ping improvements." Foreground="#A9BED8" TextWrapping="Wrap" FontSize="12" LineHeight="20"/></StackPanel>
+              </Border>
+            </Grid>
           </Grid>
         </ScrollViewer>
       </TabItem>
