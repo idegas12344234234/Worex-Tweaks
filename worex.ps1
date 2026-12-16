@@ -700,8 +700,8 @@ function Refresh-DebloatApps {
         Write-Log "ERROR: Debloat scan - $($_.Exception.Message)"
     }
 }
-$script:DebloatRefresh.Add_Click({ Refresh-DebloatApps })
-$script:DebloatSearch.Add_TextChanged({ Refresh-DebloatApps })
+if ($script:DebloatRefresh) { $script:DebloatRefresh.Add_Click({ Refresh-DebloatApps }) }
+if ($script:DebloatSearch) { $script:DebloatSearch.Add_TextChanged({ Refresh-DebloatApps }) }
 $script:DebloatSelectSafe.Add_Click({ foreach ($cb in $script:DebloatChecks) { $cb.IsChecked = $true } })
 $script:DebloatOpenSettings.Add_Click({ Start-Process 'ms-settings:appsfeatures' })
 $script:DebloatRemove.Add_Click({
