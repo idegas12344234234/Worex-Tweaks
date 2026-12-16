@@ -728,7 +728,7 @@ if ($script:DebloatRemove) { $script:DebloatRemove.Add_Click({
     }
     Refresh-DebloatApps
     [System.Windows.MessageBox]::Show("Debloat je završen. Inventar pre uklanjanja sačuvan je: $backupPath", 'WOREX TWEAKS', 'OK', 'Information') | Out-Null
-})
+}) }
 $script:AppCatalog = @(
     @{ Name='Google Chrome'; Id='Google.Chrome'; Category='Browsers' },
     @{ Name='Mozilla Firefox'; Id='Mozilla.Firefox'; Category='Browsers' },
