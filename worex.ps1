@@ -307,8 +307,10 @@ PowerShell: $($PSVersionTable.PSVersion)
             <TextBlock Text="Windows Debloat" FontSize="22" FontWeight="Bold" Margin="0,0,0,8"/>
             <TextBlock Text="Pregled bezbedno uklonjivih ugrađenih aplikacija. WOREX ne dira Microsoft Store, Windows Security, framework pakete ili sistemske komponente." Foreground="#9CB2CF" TextWrapping="Wrap" Margin="0,0,0,10"/>
             <WrapPanel>
-              <TextBox x:Name="DebloatSearch" Width="320" Margin="5" ToolTip="Pretraži aplikacije"/>
+              <TextBox x:Name="DebloatSearch" Width="260" Margin="5" ToolTip="Pretraži aplikacije"/>
+              <ComboBox x:Name="DebloatCategory" Width="170" Margin="5" Padding="5"/>
               <Button x:Name="DebloatRefresh" Content="SCAN APPS"/>
+              <Button x:Name="DebloatClearSelection" Content="CLEAR SELECTION"/>
               <Button x:Name="DebloatSelectSafe" Content="SELECT SAFE APPS"/>
             </WrapPanel>
           </StackPanel>
@@ -521,7 +523,7 @@ function Find-WorexNamedControl {
     return $null
 }
 
-$names = @('StartupPanel','StartupStatus','RefreshStartup','OpenStartupSettings','CpuUsageText','CpuUsageBar','RamUsageText','RamUsageBar','GpuUsageText','GpuUsageBar','PingMonitorText','ThermalMonitorText','InfoText','RefreshInfo','ServiceSearch','RefreshServices','ServiceStatus','ServicesPanel','AppxSearch','RefreshAppx','AppxStatus','AppxPanel','OpenAppsSettings','OpenUpdatePage','CheckWingetUpdates','OpenUpdateHistory','UpdateOutput','FixFlushDns','FixNetworkSettings','FixWindowsUpdate','FixSfc','FixDism','FixWinget','FixOutput','ScanHardware','HardwareOutput','CreateWorexBackup','RefreshWorexBackups','ExportWorexBackup','ImportWorexBackup','BackupStatus','BackupList','RestoreWorexBackup','OpenBackupFolder','TweakCategory','TweakPreset','TweakRefresh','TweakStatus','TweaksPanel','ApplyTweaks','UndoTweaks','InstallCategory','InstallSearch','InstallStatus','AppsPanel','SelectVisibleApps','ClearAppSelection','InstallSelected','UpgradeSelected','UninstallSelected','UpgradeAll','RefreshInstalledApps','OpenWingetApps','EnableGameMode','DisableGameDvr','FlushDns','HighPerformance','BalancedPlan','RestoreGameDvr','CreateRestore','RunSfc','RunDism','OpenWindowsUpdate','OpenInstalledApps','GamingMode','GamingPower','GamingXbox','GamingGraphics','GamingScan','GamingOutput','NetworkFlushDns','NetworkInfo','NetworkPing','NetworkSettings','NetworkOutput','PrivacySettings','SecuritySettings','StartupSettings','LogBox','DebloatSearch','DebloatRefresh','DebloatSelectSafe','DebloatStatus','DebloatPanel','DebloatRemove','DebloatOpenSettings','WorexLogo')
+$names = @('StartupPanel','StartupStatus','RefreshStartup','OpenStartupSettings','CpuUsageText','CpuUsageBar','RamUsageText','RamUsageBar','GpuUsageText','GpuUsageBar','PingMonitorText','ThermalMonitorText','InfoText','RefreshInfo','ServiceSearch','RefreshServices','ServiceStatus','ServicesPanel','AppxSearch','RefreshAppx','AppxStatus','AppxPanel','OpenAppsSettings','OpenUpdatePage','CheckWingetUpdates','OpenUpdateHistory','UpdateOutput','FixFlushDns','FixNetworkSettings','FixWindowsUpdate','FixSfc','FixDism','FixWinget','FixOutput','ScanHardware','HardwareOutput','CreateWorexBackup','RefreshWorexBackups','ExportWorexBackup','ImportWorexBackup','BackupStatus','BackupList','RestoreWorexBackup','OpenBackupFolder','TweakCategory','TweakPreset','TweakRefresh','TweakStatus','TweaksPanel','ApplyTweaks','UndoTweaks','InstallCategory','InstallSearch','InstallStatus','AppsPanel','SelectVisibleApps','ClearAppSelection','InstallSelected','UpgradeSelected','UninstallSelected','UpgradeAll','RefreshInstalledApps','OpenWingetApps','EnableGameMode','DisableGameDvr','FlushDns','HighPerformance','BalancedPlan','RestoreGameDvr','CreateRestore','RunSfc','RunDism','OpenWindowsUpdate','OpenInstalledApps','GamingMode','GamingPower','GamingXbox','GamingGraphics','GamingScan','GamingOutput','NetworkFlushDns','NetworkInfo','NetworkPing','NetworkSettings','NetworkOutput','PrivacySettings','SecuritySettings','StartupSettings','LogBox','DebloatSearch','DebloatRefresh','DebloatSelectSafe','DebloatCategory','DebloatClearSelection','DebloatStatus','DebloatPanel','DebloatRemove','DebloatOpenSettings','WorexLogo')
 foreach ($name in $names) {
     $control = $window.FindName($name)
     if (-not $control) { $control = Find-WorexNamedControl -Root $window -Name $name }
@@ -794,14 +796,14 @@ Refresh-TweakCatalog
 
 # Debloat: conservative allow-list; removes only selected apps for the current user.
 $script:DebloatSafeApps = @(
-    @{ Name='Clipchamp'; Pattern='*Clipchamp*' },
-    @{ Name='Microsoft News'; Pattern='*BingNews*' },
-    @{ Name='Microsoft Weather'; Pattern='*BingWeather*' },
-    @{ Name='Get Help'; Pattern='*GetHelp*' },
-    @{ Name='Get Started'; Pattern='*Getstarted*' },
-    @{ Name='Microsoft Solitaire Collection'; Pattern='*SolitaireCollection*' },
-    @{ Name='Feedback Hub'; Pattern='*WindowsFeedbackHub*' },
-    @{ Name='Microsoft Teams (personal)'; Pattern='*MSTeams*' }
+    @{ Name='Clipchamp'; Pattern='*Clipchamp*'; Category='Media' },
+    @{ Name='Microsoft News'; Pattern='*BingNews*'; Category='News & Weather' },
+    @{ Name='Microsoft Weather'; Pattern='*BingWeather*'; Category='News & Weather' },
+    @{ Name='Get Help'; Pattern='*GetHelp*'; Category='Support' },
+    @{ Name='Get Started'; Pattern='*Getstarted*'; Category='Support' },
+    @{ Name='Microsoft Solitaire Collection'; Pattern='*SolitaireCollection*'; Category='Games' },
+    @{ Name='Feedback Hub'; Pattern='*WindowsFeedbackHub*'; Category='Support' },
+    @{ Name='Microsoft Teams (personal)'; Pattern='*MSTeams*'; Category='Communication' }
 )
 $script:DebloatChecks = @()
 function Refresh-DebloatApps {
@@ -811,12 +813,14 @@ function Refresh-DebloatApps {
     try {
         $packages = @(Get-AppxPackage -ErrorAction Stop)
         $query = if ($script:DebloatSearch) { [string]$script:DebloatSearch.Text } else { '' }
+        $category = if ($script:DebloatCategory -and $script:DebloatCategory.SelectedItem) { [string]$script:DebloatCategory.SelectedItem } else { 'All categories' }
         foreach ($safe in $script:DebloatSafeApps) {
+            if ($category -ne 'All categories' -and $safe.Category -ne $category) { continue }
             $matches = @($packages | Where-Object { $_.Name -like $safe.Pattern })
             foreach ($pkg in $matches) {
-                if ($query -and $safe.Name -notlike "*$query*" -and $pkg.Name -notlike "*$query*") { continue }
+                if ($query -and $safe.Name -notlike "*$query*" -and $pkg.Name -notlike "*$query*" -and $safe.Category -notlike "*$query*") { continue }
                 $cb = New-Object System.Windows.Controls.CheckBox
-                $cb.Content = "$($safe.Name)  —  $($pkg.Name)"
+                $cb.Content = "$($safe.Name)  [$($safe.Category)]  —  $($pkg.Name)"
                 $cb.Tag = $pkg.PackageFullName
                 $cb.Foreground = [System.Windows.Media.Brushes]::White
                 $cb.Margin = '6,7,6,7'
@@ -825,13 +829,21 @@ function Refresh-DebloatApps {
                 $script:DebloatChecks += $cb
             }
         }
-        if ($script:DebloatStatus) { $script:DebloatStatus.Text = "$($script:DebloatChecks.Count) prepoznatih opcionalnih aplikacija • uklanjanje važi samo za trenutnog korisnika." }
+        if ($script:DebloatStatus) { $script:DebloatStatus.Text = "$($script:DebloatChecks.Count) opcionalnih aplikacija prikazano • samo trenutni korisnik • sistemske komponente su isključene." }
         Write-Log "Debloat scan completed. Candidates: $($script:DebloatChecks.Count)"
     } catch {
         if ($script:DebloatStatus) { $script:DebloatStatus.Text = "Skeniranje nije uspelo: $($_.Exception.Message)" }
         Write-Log "ERROR: Debloat scan - $($_.Exception.Message)"
     }
 }
+$script:DebloatCategory.Items.Add('All categories') | Out-Null
+@('Media','News & Weather','Support','Games','Communication') | ForEach-Object { $script:DebloatCategory.Items.Add($_) | Out-Null }
+$script:DebloatCategory.SelectedIndex = 0
+$script:DebloatCategory.Add_SelectionChanged({ Refresh-DebloatApps })
+$script:DebloatClearSelection.Add_Click({
+    foreach ($cb in $script:DebloatChecks) { $cb.IsChecked = $false }
+    $script:DebloatStatus.Text = 'Izbor je očišćen. Nijedna aplikacija nije uklonjena.'
+})
 if ($script:DebloatRefresh) { $script:DebloatRefresh.Add_Click({ Refresh-DebloatApps }) }
 if ($script:DebloatSearch) { $script:DebloatSearch.Add_TextChanged({ Refresh-DebloatApps }) }
 if ($script:DebloatSelectSafe) { $script:DebloatSelectSafe.Add_Click({ foreach ($cb in $script:DebloatChecks) { $cb.IsChecked = $true } }) }
