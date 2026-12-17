@@ -1251,10 +1251,9 @@ function Show-WorexLogin {
     <TextBox x:Name="AuthEmail" Grid.Row="2" Height="43" FontSize="14" VerticalContentAlignment="Center" Padding="12" Background="#101827" Foreground="#EAF2FF" BorderBrush="#2B4260"/>
     <TextBlock Grid.Row="3" Text="Password" Foreground="#AFC4DF" FontSize="12" Margin="2,17,0,7"/>
     <Grid Grid.Row="4" Height="43">
-      <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="64"/></Grid.ColumnDefinitions>
-      <PasswordBox x:Name="AuthPassword" Grid.Column="0" Height="43" FontSize="14" Padding="12" Background="#101827" Foreground="#EAF2FF" BorderBrush="#2B4260"/>
-      <TextBox x:Name="AuthPasswordVisible" Grid.Column="0" Height="43" FontSize="14" Padding="12" Background="#101827" Foreground="#EAF2FF" BorderBrush="#2B4260" Visibility="Collapsed" VerticalContentAlignment="Center"/>
-      <Button x:Name="TogglePassword" Grid.Column="1" Content="SHOW" Width="58" Height="43" FontSize="10" Margin="4,0,0,0" Padding="2" Background="#17263A" Foreground="#AFC4DF" ToolTip="Prikaži/sakrij lozinku"/>
+      <PasswordBox x:Name="AuthPassword" Height="43" FontSize="14" Padding="12,12,78,12" Background="#101827" Foreground="#EAF2FF" BorderBrush="#2B4260"/>
+      <TextBox x:Name="AuthPasswordVisible" Height="43" FontSize="14" Padding="12,12,78,12" Background="#101827" Foreground="#EAF2FF" BorderBrush="#2B4260" Visibility="Collapsed" VerticalContentAlignment="Center"/>
+      <Button x:Name="TogglePassword" Content="SHOW" Width="66" Height="35" HorizontalAlignment="Right" VerticalAlignment="Center" Panel.ZIndex="20" FontSize="10" Margin="0,0,5,0" Padding="2" Background="#087CFF" Foreground="White" ToolTip="Prikaži/sakrij lozinku"/>
     </Grid>
     <StackPanel Grid.Row="5" Margin="0,15,0,0">
       <CheckBox x:Name="RememberMe" Content="Remember me on this PC" IsChecked="True" Foreground="#AFC4DF" Margin="2,0,0,13"/>
