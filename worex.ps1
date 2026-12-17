@@ -1272,6 +1272,9 @@ function Show-WorexLogin {
     $passwordVisibleBox = $authWindow.FindName('AuthPasswordVisible')
     $togglePasswordButton = $authWindow.FindName('TogglePassword')
     $script:WorexPasswordVisible = $false
+    $passwordVisibleBox.Add_TextChanged({
+        $passwordBox.Password = $passwordVisibleBox.Text
+    }.GetNewClosure())
     $togglePasswordButton.Add_Click({
         if ($script:WorexPasswordVisible) {
             $passwordBox.Password = $passwordVisibleBox.Text
@@ -1300,7 +1303,7 @@ function Show-WorexLogin {
 
     $loginButton.Add_Click({
         $email = $emailBox.Text.Trim()
-        $password = if ($script:WorexPasswordVisible) { $passwordVisibleBox.Text } else { $passwordBox.Password }
+        $password = $passwordBox.Password
         if ([string]::IsNullOrWhiteSpace($email) -or [string]::IsNullOrWhiteSpace($password)) {
             $statusText.Text = 'Unesi email adresu i lozinku.'
             return
@@ -1312,7 +1315,7 @@ function Show-WorexLogin {
             $session = & $authRequest -Path '/auth/v1/token?grant_type=password' -Body @{ email = $email; password = $password }
             if (-not $session.access_token) { throw 'Supabase nije vratio aktivnu sesiju.' }
             $script:WorexAuthSession = $session
-            if ($rememberBox.IsChecked) { Save-WorexRefreshToken -Token ([string]$session.refresh_token) }
+            if ($rememberBox.IsChecked) { & $saveRefreshToken -Token ([string]$session.refresh_token) }
             else { & $removeSavedSession }
             $authWindow.DialogResult = $true
         } catch {
