@@ -1251,10 +1251,10 @@ function Show-WorexLogin {
     <TextBox x:Name="AuthEmail" Grid.Row="2" Height="43" FontSize="14" VerticalContentAlignment="Center" Padding="12" Background="#101827" Foreground="#EAF2FF" BorderBrush="#2B4260"/>
     <TextBlock Grid.Row="3" Text="Password" Foreground="#AFC4DF" FontSize="12" Margin="2,17,0,7"/>
     <Grid Grid.Row="4" Height="43">
-      <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="48"/></Grid.ColumnDefinitions>
+      <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="64"/></Grid.ColumnDefinitions>
       <PasswordBox x:Name="AuthPassword" Grid.Column="0" Height="43" FontSize="14" Padding="12" Background="#101827" Foreground="#EAF2FF" BorderBrush="#2B4260"/>
       <TextBox x:Name="AuthPasswordVisible" Grid.Column="0" Height="43" FontSize="14" Padding="12" Background="#101827" Foreground="#EAF2FF" BorderBrush="#2B4260" Visibility="Collapsed" VerticalContentAlignment="Center"/>
-      <Button x:Name="TogglePassword" Grid.Column="1" Content="&#xE7B3;" FontFamily="Segoe MDL2 Assets" FontSize="16" Margin="4,0,0,0" Padding="0" Background="#17263A" Foreground="#AFC4DF" ToolTip="Prikaži/sakrij lozinku"/>
+      <Button x:Name="TogglePassword" Grid.Column="1" Content="SHOW" Width="58" Height="43" FontSize="10" Margin="4,0,0,0" Padding="2" Background="#17263A" Foreground="#AFC4DF" ToolTip="Prikaži/sakrij lozinku"/>
     </Grid>
     <StackPanel Grid.Row="5" Margin="0,15,0,0">
       <CheckBox x:Name="RememberMe" Content="Remember me on this PC" IsChecked="True" Foreground="#AFC4DF" Margin="2,0,0,13"/>
@@ -1278,13 +1278,13 @@ function Show-WorexLogin {
             $passwordBox.Password = $passwordVisibleBox.Text
             $passwordVisibleBox.Visibility = 'Collapsed'
             $passwordBox.Visibility = 'Visible'
-            $togglePasswordButton.Content = [char]0xE7B3
+            $togglePasswordButton.Content = 'SHOW'
             $script:WorexPasswordVisible = $false
         } else {
             $passwordVisibleBox.Text = $passwordBox.Password
             $passwordBox.Visibility = 'Collapsed'
             $passwordVisibleBox.Visibility = 'Visible'
-            $togglePasswordButton.Content = [char]0xE7B4
+            $togglePasswordButton.Content = 'HIDE'
             $script:WorexPasswordVisible = $true
             $passwordVisibleBox.Focus()
             $passwordVisibleBox.CaretIndex = $passwordVisibleBox.Text.Length
