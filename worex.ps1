@@ -1173,7 +1173,7 @@ if ($script:OpenStartupSettings) { $script:OpenStartupSettings.Add_Click({ Start
 
 
 # WOREX CLOUD AUTH (Supabase)
-$script:WorexSupabaseUrl = 'https://qilfmhkbdplujiaavxkz.supabase.co'
+$script:WorexSupabaseUrl = 'https://qilfmhkbdplujiaavxvkz.supabase.co'
 $script:WorexSupabaseKey = 'sb_publishable_XSTdch4j0ruHjrQoQJAusg_mS7qz_4d'
 $script:WorexAuthDir = Join-Path $env:LOCALAPPDATA 'WorexTweaks'
 $script:WorexRefreshFile = Join-Path $script:WorexAuthDir 'session.dat'
