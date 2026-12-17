@@ -484,7 +484,6 @@ PowerShell: $($PSVersionTable.PSVersion)
         <TextBox x:Name="LogBox" Background="#0B1220" Foreground="#B9D2F2" BorderThickness="0" FontFamily="Consolas" FontSize="11" IsReadOnly="True" VerticalScrollBarVisibility="Auto" TextWrapping="Wrap"/>
       </DockPanel>
     </Border>
-   </Grid>
   </Grid>
 </Window>
 '@
