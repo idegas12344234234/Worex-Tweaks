@@ -1170,6 +1170,188 @@ if ($script:OpenStartupSettings) { $script:OpenStartupSettings.Add_Click({ Start
 
 
 
+
+
+# WOREX CLOUD AUTH (Supabase)
+$script:WorexSupabaseUrl = 'https://qilfmhkbdplujiaavxkz.supabase.co'
+$script:WorexSupabaseKey = 'sb_publishable_XSTdch4j0ruHjrQoQJAusg_mS7qz_4d'
+$script:WorexAuthDir = Join-Path $env:LOCALAPPDATA 'WorexTweaks'
+$script:WorexRefreshFile = Join-Path $script:WorexAuthDir 'session.dat'
+$script:WorexAuthSession = $null
+
+function Save-WorexRefreshToken {
+    param([string]$Token)
+    if ([string]::IsNullOrWhiteSpace($Token)) { return }
+    $secure = ConvertTo-SecureString $Token -AsPlainText -Force
+    $encrypted = ConvertFrom-SecureString $secure
+    Set-Content -LiteralPath $script:WorexRefreshFile -Value $encrypted -Encoding UTF8
+}
+
+function Remove-WorexSavedSession {
+    if (Test-Path -LiteralPath $script:WorexRefreshFile) {
+        Remove-Item -LiteralPath $script:WorexRefreshFile -Force -ErrorAction SilentlyContinue
+    }
+}
+
+function Get-WorexSavedRefreshToken {
+    if (-not (Test-Path -LiteralPath $script:WorexRefreshFile)) { return $null }
+    try {
+        $encrypted = (Get-Content -LiteralPath $script:WorexRefreshFile -Raw).Trim()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { return [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    } catch {
+        Remove-WorexSavedSession
+        return $null
+    }
+}
+
+function Invoke-WorexAuthRequest {
+    param([string]$Path, [hashtable]$Body)
+    $headers = @{ apikey = $script:WorexSupabaseKey }
+    $json = $Body | ConvertTo-Json -Depth 8
+    return Invoke-RestMethod -Uri ($script:WorexSupabaseUrl + $Path) -Method Post -Headers $headers -ContentType 'application/json' -Body $json -ErrorAction Stop
+}
+
+function Test-WorexSavedSession {
+    $refresh = Get-WorexSavedRefreshToken
+    if ([string]::IsNullOrWhiteSpace($refresh)) { return $false }
+    try {
+        $session = Invoke-WorexAuthRequest -Path '/auth/v1/token?grant_type=refresh_token' -Body @{ refresh_token = $refresh }
+        if ($session.access_token) {
+            $script:WorexAuthSession = $session
+            Save-WorexRefreshToken -Token ([string]$session.refresh_token)
+            return $true
+        }
+    } catch {
+        Write-Log "Saved cloud session could not be refreshed: $($_.Exception.Message)"
+        Remove-WorexSavedSession
+    }
+    return $false
+}
+
+function Show-WorexLogin {
+    if (Test-WorexSavedSession) { return $true }
+
+    [xml]$authXaml = @'
+<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="WOREX TWEAKS | Account" Height="610" Width="470"
+        WindowStartupLocation="CenterScreen" ResizeMode="NoResize"
+        Background="#080B12" Foreground="#EAF2FF">
+  <Grid Margin="28">
+    <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+    <StackPanel Grid.Row="0" HorizontalAlignment="Center" Margin="0,10,0,28">
+      <TextBlock Text="WOREX" Foreground="#168BFF" FontSize="38" FontWeight="Bold" HorizontalAlignment="Center"/>
+      <TextBlock Text="TWEAKS" Foreground="#EAF2FF" FontSize="19" FontWeight="SemiBold" HorizontalAlignment="Center" Margin="0,-3,0,0"/>
+      <TextBlock Text="YOUR PC. YOUR PERFORMANCE." Foreground="#7895B8" FontSize="10" FontWeight="SemiBold" HorizontalAlignment="Center" Margin="0,8,0,0"/>
+    </StackPanel>
+    <TextBlock Grid.Row="1" Text="Email address" Foreground="#AFC4DF" FontSize="12" Margin="2,0,0,7"/>
+    <TextBox x:Name="AuthEmail" Grid.Row="2" Height="43" FontSize="14" VerticalContentAlignment="Center" Padding="12" Background="#101827" Foreground="#EAF2FF" BorderBrush="#2B4260"/>
+    <TextBlock Grid.Row="3" Text="Password" Foreground="#AFC4DF" FontSize="12" Margin="2,17,0,7"/>
+    <PasswordBox x:Name="AuthPassword" Grid.Row="4" Height="43" FontSize="14" Padding="12" Background="#101827" Foreground="#EAF2FF" BorderBrush="#2B4260"/>
+    <StackPanel Grid.Row="5" Margin="0,15,0,0">
+      <CheckBox x:Name="RememberMe" Content="Remember me on this PC" IsChecked="True" Foreground="#AFC4DF" Margin="2,0,0,13"/>
+      <Button x:Name="LoginButton" Content="LOG IN" Height="43" FontSize="13" Margin="0,0,0,8"/>
+      <Button x:Name="RegisterButton" Content="CREATE ACCOUNT" Height="40" FontSize="12" Background="#17263A" Foreground="#D8E8FF"/>
+      <TextBlock x:Name="AuthStatus" Text="Sign in to continue to WOREX TWEAKS." Foreground="#7895B8" TextWrapping="Wrap" TextAlignment="Center" Margin="0,13,0,0" MinHeight="36"/>
+    </StackPanel>
+    <TextBlock Grid.Row="6" Text="SECURE CLOUD ACCOUNT  •  SUPABASE AUTH" Foreground="#536D8D" FontSize="9" HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,14,0,0"/>
+  </Grid>
+</Window>
+'@
+    $reader = New-Object System.Xml.XmlNodeReader $authXaml
+    $authWindow = [Windows.Markup.XamlReader]::Load($reader)
+    $emailBox = $authWindow.FindName('AuthEmail')
+    $passwordBox = $authWindow.FindName('AuthPassword')
+    $rememberBox = $authWindow.FindName('RememberMe')
+    $loginButton = $authWindow.FindName('LoginButton')
+    $registerButton = $authWindow.FindName('RegisterButton')
+    $statusText = $authWindow.FindName('AuthStatus')
+
+    $loginButton.Add_Click({
+        $email = $emailBox.Text.Trim()
+        $password = $passwordBox.Password
+        if ([string]::IsNullOrWhiteSpace($email) -or [string]::IsNullOrWhiteSpace($password)) {
+            $statusText.Text = 'Unesi email adresu i lozinku.'
+            return
+        }
+        $loginButton.IsEnabled = $false
+        $registerButton.IsEnabled = $false
+        $statusText.Text = 'Prijavljivanje...'
+        try {
+            $session = Invoke-WorexAuthRequest -Path '/auth/v1/token?grant_type=password' -Body @{ email = $email; password = $password }
+            if (-not $session.access_token) { throw 'Supabase nije vratio aktivnu sesiju.' }
+            $script:WorexAuthSession = $session
+            if ($rememberBox.IsChecked) { Save-WorexRefreshToken -Token ([string]$session.refresh_token) }
+            else { Remove-WorexSavedSession }
+            $authWindow.DialogResult = $true
+            $authWindow.Close()
+        } catch {
+            $message = $_.Exception.Message
+            if ($_.ErrorDetails.Message) {
+                try {
+                    $detail = $_.ErrorDetails.Message | ConvertFrom-Json
+                    if ($detail.msg) { $message = [string]$detail.msg }
+                    elseif ($detail.message) { $message = [string]$detail.message }
+                } catch {}
+            }
+            $statusText.Text = "Login nije uspeo: $message"
+            $loginButton.IsEnabled = $true
+            $registerButton.IsEnabled = $true
+        }
+    }.GetNewClosure())
+
+    $registerButton.Add_Click({
+        $email = $emailBox.Text.Trim()
+        $password = $passwordBox.Password
+        if ([string]::IsNullOrWhiteSpace($email) -or [string]::IsNullOrWhiteSpace($password)) {
+            $statusText.Text = 'Unesi email i lozinku za registraciju.'
+            return
+        }
+        if ($password.Length -lt 8) {
+            $statusText.Text = 'Lozinka mora imati najmanje 8 karaktera.'
+            return
+        }
+        $loginButton.IsEnabled = $false
+        $registerButton.IsEnabled = $false
+        $statusText.Text = 'Kreiranje naloga...'
+        try {
+            $result = Invoke-WorexAuthRequest -Path '/auth/v1/signup' -Body @{ email = $email; password = $password }
+            if ($result.session.access_token) {
+                $script:WorexAuthSession = $result.session
+                if ($rememberBox.IsChecked) { Save-WorexRefreshToken -Token ([string]$result.session.refresh_token) }
+                $statusText.Text = 'Nalog je napravljen. Možeš da se prijaviš.'
+            } else {
+                $statusText.Text = 'Nalog je kreiran. Proveri email i potvrdi adresu, pa se prijavi.'
+            }
+        } catch {
+            $message = $_.Exception.Message
+            if ($_.ErrorDetails.Message) {
+                try {
+                    $detail = $_.ErrorDetails.Message | ConvertFrom-Json
+                    if ($detail.msg) { $message = [string]$detail.msg }
+                    elseif ($detail.message) { $message = [string]$detail.message }
+                } catch {}
+            }
+            $statusText.Text = "Registracija nije uspela: $message"
+        } finally {
+            $loginButton.IsEnabled = $true
+            $registerButton.IsEnabled = $true
+        }
+    }.GetNewClosure())
+
+    $null = $authWindow.ShowDialog()
+    return ($null -ne $script:WorexAuthSession -and $script:WorexAuthSession.access_token)
+}
+
+if (-not (Show-WorexLogin)) {
+    Write-Log 'Cloud authentication was not completed; application closed.'
+    return
+}
+
+
 Refresh-SystemInfo
 Refresh-StartupInventory
 Update-WorexPerformance
