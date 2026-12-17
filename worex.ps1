@@ -485,32 +485,6 @@ PowerShell: $($PSVersionTable.PSVersion)
       </DockPanel>
     </Border>
    </Grid>
-   <Grid x:Name="RegistrationView" Visibility="Collapsed" Margin="42">
-    <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
-    <StackPanel Grid.Row="0" HorizontalAlignment="Center" Margin="0,10,0,28">
-      <TextBlock Text="WOREX" Foreground="#168BFF" FontSize="36" FontWeight="Bold" HorizontalAlignment="Center"/>
-      <TextBlock Text="CREATE YOUR ACCOUNT" Foreground="#EAF2FF" FontSize="17" FontWeight="SemiBold" HorizontalAlignment="Center" Margin="0,5,0,0"/>
-      <TextBlock Text="Join the WOREX community" Foreground="#7895B8" FontSize="11" HorizontalAlignment="Center" Margin="0,8,0,0"/>
-    </StackPanel>
-    <TextBlock Grid.Row="1" Text="Full name" Foreground="#AFC4DF" FontSize="12" Margin="2,0,0,7"/>
-    <TextBox x:Name="RegFullName" Grid.Row="2" Height="44" FontSize="14" Padding="12" Background="#101827" Foreground="#EAF2FF" BorderBrush="#2B4260" VerticalContentAlignment="Center" ToolTip="Enter your full name"/>
-    <TextBlock Grid.Row="3" Text="Email address" Foreground="#AFC4DF" FontSize="12" Margin="2,15,0,7"/>
-    <TextBox x:Name="RegEmail" Grid.Row="4" Height="44" FontSize="14" Padding="12" Background="#101827" Foreground="#EAF2FF" BorderBrush="#2B4260" VerticalContentAlignment="Center" ToolTip="Enter your email address"/>
-    <StackPanel Grid.Row="5" Margin="0,15,0,0">
-      <TextBlock Text="Password (minimum 8 characters)" Foreground="#AFC4DF" FontSize="12" Margin="2,0,0,7"/>
-      <Grid Height="44">
-        <PasswordBox x:Name="RegPassword" Height="44" FontSize="14" Padding="12,12,78,12" Background="#101827" Foreground="#EAF2FF" BorderBrush="#2B4260"/>
-        <TextBox x:Name="RegPasswordVisible" Height="44" FontSize="14" Padding="12,12,78,12" Background="#101827" Foreground="#EAF2FF" BorderBrush="#2B4260" Visibility="Collapsed" VerticalContentAlignment="Center"/>
-        <Button x:Name="RegTogglePassword" Content="SHOW" Width="66" Height="35" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,5,0" Background="#087CFF" Foreground="White" FontSize="10"/>
-      </Grid>
-    </StackPanel>
-    <StackPanel Grid.Row="6" Margin="0,18,0,0">
-      <Button x:Name="CreateAccountNow" Content="CREATE FREE ACCOUNT" Height="46" FontSize="13" Background="#087CFF" Foreground="White" FontWeight="Bold"/>
-      <Button x:Name="BackToLogin" Content="Already have an account?  SIGN IN" Height="40" Margin="0,9,0,0" Background="#17263A" Foreground="#D8E8FF"/>
-      <TextBlock x:Name="RegStatus" Text="Enter your details to create a WOREX account." Foreground="#7895B8" TextWrapping="Wrap" TextAlignment="Center" Margin="0,12,0,0" MinHeight="42"/>
-    </StackPanel>
-    <TextBlock Grid.Row="7" Text="SECURE CLOUD ACCOUNT  •  SUPABASE AUTH" Foreground="#536D8D" FontSize="9" HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,12,0,0"/>
-   </Grid>
   </Grid>
 </Window>
 '@
@@ -1290,6 +1264,33 @@ function Show-WorexLogin {
       <TextBlock x:Name="AuthStatus" Text="Sign in to continue to WOREX TWEAKS." Foreground="#7895B8" TextWrapping="Wrap" TextAlignment="Center" Margin="0,13,0,0" MinHeight="36"/>
     </StackPanel>
     <TextBlock Grid.Row="6" Text="SECURE CLOUD ACCOUNT  •  SUPABASE AUTH" Foreground="#536D8D" FontSize="9" HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,14,0,0"/>
+  </Grid>
+   <Grid x:Name="RegistrationView" Visibility="Collapsed" Margin="42">
+    <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+    <StackPanel Grid.Row="0" HorizontalAlignment="Center" Margin="0,10,0,28">
+      <TextBlock Text="WOREX" Foreground="#168BFF" FontSize="36" FontWeight="Bold" HorizontalAlignment="Center"/>
+      <TextBlock Text="CREATE YOUR ACCOUNT" Foreground="#EAF2FF" FontSize="17" FontWeight="SemiBold" HorizontalAlignment="Center" Margin="0,5,0,0"/>
+      <TextBlock Text="Join the WOREX community" Foreground="#7895B8" FontSize="11" HorizontalAlignment="Center" Margin="0,8,0,0"/>
+    </StackPanel>
+    <TextBlock Grid.Row="1" Text="Full name" Foreground="#AFC4DF" FontSize="12" Margin="2,0,0,7"/>
+    <TextBox x:Name="RegFullName" Grid.Row="2" Height="44" FontSize="14" Padding="12" Background="#101827" Foreground="#EAF2FF" BorderBrush="#2B4260" VerticalContentAlignment="Center" ToolTip="Enter your full name"/>
+    <TextBlock Grid.Row="3" Text="Email address" Foreground="#AFC4DF" FontSize="12" Margin="2,15,0,7"/>
+    <TextBox x:Name="RegEmail" Grid.Row="4" Height="44" FontSize="14" Padding="12" Background="#101827" Foreground="#EAF2FF" BorderBrush="#2B4260" VerticalContentAlignment="Center" ToolTip="Enter your email address"/>
+    <StackPanel Grid.Row="5" Margin="0,15,0,0">
+      <TextBlock Text="Password (minimum 8 characters)" Foreground="#AFC4DF" FontSize="12" Margin="2,0,0,7"/>
+      <Grid Height="44">
+        <PasswordBox x:Name="RegPassword" Height="44" FontSize="14" Padding="12,12,78,12" Background="#101827" Foreground="#EAF2FF" BorderBrush="#2B4260"/>
+        <TextBox x:Name="RegPasswordVisible" Height="44" FontSize="14" Padding="12,12,78,12" Background="#101827" Foreground="#EAF2FF" BorderBrush="#2B4260" Visibility="Collapsed" VerticalContentAlignment="Center"/>
+        <Button x:Name="RegTogglePassword" Content="SHOW" Width="66" Height="35" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,5,0" Background="#087CFF" Foreground="White" FontSize="10"/>
+      </Grid>
+    </StackPanel>
+    <StackPanel Grid.Row="6" Margin="0,18,0,0">
+      <Button x:Name="CreateAccountNow" Content="CREATE FREE ACCOUNT" Height="46" FontSize="13" Background="#087CFF" Foreground="White" FontWeight="Bold"/>
+      <Button x:Name="BackToLogin" Content="Already have an account?  SIGN IN" Height="40" Margin="0,9,0,0" Background="#17263A" Foreground="#D8E8FF"/>
+      <TextBlock x:Name="RegStatus" Text="Enter your details to create a WOREX account." Foreground="#7895B8" TextWrapping="Wrap" TextAlignment="Center" Margin="0,12,0,0" MinHeight="42"/>
+    </StackPanel>
+    <TextBlock Grid.Row="7" Text="SECURE CLOUD ACCOUNT  •  SUPABASE AUTH" Foreground="#536D8D" FontSize="9" HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,12,0,0"/>
+   </Grid>
   </Grid>
 </Window>
 '@
