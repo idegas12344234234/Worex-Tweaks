@@ -484,6 +484,33 @@ PowerShell: $($PSVersionTable.PSVersion)
         <TextBox x:Name="LogBox" Background="#0B1220" Foreground="#B9D2F2" BorderThickness="0" FontFamily="Consolas" FontSize="11" IsReadOnly="True" VerticalScrollBarVisibility="Auto" TextWrapping="Wrap"/>
       </DockPanel>
     </Border>
+   </Grid>
+   <Grid x:Name="RegistrationView" Visibility="Collapsed" Margin="42">
+    <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+    <StackPanel Grid.Row="0" HorizontalAlignment="Center" Margin="0,10,0,28">
+      <TextBlock Text="WOREX" Foreground="#168BFF" FontSize="36" FontWeight="Bold" HorizontalAlignment="Center"/>
+      <TextBlock Text="CREATE YOUR ACCOUNT" Foreground="#EAF2FF" FontSize="17" FontWeight="SemiBold" HorizontalAlignment="Center" Margin="0,5,0,0"/>
+      <TextBlock Text="Join the WOREX community" Foreground="#7895B8" FontSize="11" HorizontalAlignment="Center" Margin="0,8,0,0"/>
+    </StackPanel>
+    <TextBlock Grid.Row="1" Text="Full name" Foreground="#AFC4DF" FontSize="12" Margin="2,0,0,7"/>
+    <TextBox x:Name="RegFullName" Grid.Row="2" Height="44" FontSize="14" Padding="12" Background="#101827" Foreground="#EAF2FF" BorderBrush="#2B4260" VerticalContentAlignment="Center" ToolTip="Enter your full name"/>
+    <TextBlock Grid.Row="3" Text="Email address" Foreground="#AFC4DF" FontSize="12" Margin="2,15,0,7"/>
+    <TextBox x:Name="RegEmail" Grid.Row="4" Height="44" FontSize="14" Padding="12" Background="#101827" Foreground="#EAF2FF" BorderBrush="#2B4260" VerticalContentAlignment="Center" ToolTip="Enter your email address"/>
+    <StackPanel Grid.Row="5" Margin="0,15,0,0">
+      <TextBlock Text="Password (minimum 8 characters)" Foreground="#AFC4DF" FontSize="12" Margin="2,0,0,7"/>
+      <Grid Height="44">
+        <PasswordBox x:Name="RegPassword" Height="44" FontSize="14" Padding="12,12,78,12" Background="#101827" Foreground="#EAF2FF" BorderBrush="#2B4260"/>
+        <TextBox x:Name="RegPasswordVisible" Height="44" FontSize="14" Padding="12,12,78,12" Background="#101827" Foreground="#EAF2FF" BorderBrush="#2B4260" Visibility="Collapsed" VerticalContentAlignment="Center"/>
+        <Button x:Name="RegTogglePassword" Content="SHOW" Width="66" Height="35" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,5,0" Background="#087CFF" Foreground="White" FontSize="10"/>
+      </Grid>
+    </StackPanel>
+    <StackPanel Grid.Row="6" Margin="0,18,0,0">
+      <Button x:Name="CreateAccountNow" Content="CREATE FREE ACCOUNT" Height="46" FontSize="13" Background="#087CFF" Foreground="White" FontWeight="Bold"/>
+      <Button x:Name="BackToLogin" Content="Already have an account?  SIGN IN" Height="40" Margin="0,9,0,0" Background="#17263A" Foreground="#D8E8FF"/>
+      <TextBlock x:Name="RegStatus" Text="Enter your details to create a WOREX account." Foreground="#7895B8" TextWrapping="Wrap" TextAlignment="Center" Margin="0,12,0,0" MinHeight="42"/>
+    </StackPanel>
+    <TextBlock Grid.Row="7" Text="SECURE CLOUD ACCOUNT  •  SUPABASE AUTH" Foreground="#536D8D" FontSize="9" HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,12,0,0"/>
+   </Grid>
   </Grid>
 </Window>
 '@
@@ -1237,10 +1264,11 @@ function Show-WorexLogin {
     [xml]$authXaml = @'
 <Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="WOREX TWEAKS | Account" Height="610" Width="470"
+        Title="WOREX TWEAKS | Account" Height="700" Width="560"
         WindowStartupLocation="CenterScreen" ResizeMode="NoResize"
         Background="#080B12" Foreground="#EAF2FF">
-  <Grid Margin="28">
+  <Grid Margin="0">
+   <Grid x:Name="LoginView" Margin="28">
     <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
     <StackPanel Grid.Row="0" HorizontalAlignment="Center" Margin="0,10,0,28">
       <TextBlock Text="WOREX" Foreground="#168BFF" FontSize="38" FontWeight="Bold" HorizontalAlignment="Center"/>
@@ -1333,45 +1361,82 @@ function Show-WorexLogin {
         }
     }.GetNewClosure())
 
+    $loginView = $authWindow.FindName('LoginView')
+    $registrationView = $authWindow.FindName('RegistrationView')
+    $regFullName = $authWindow.FindName('RegFullName')
+    $regEmail = $authWindow.FindName('RegEmail')
+    $regPassword = $authWindow.FindName('RegPassword')
+    $regPasswordVisible = $authWindow.FindName('RegPasswordVisible')
+    $regToggle = $authWindow.FindName('RegTogglePassword')
+    $createAccountNow = $authWindow.FindName('CreateAccountNow')
+    $backToLogin = $authWindow.FindName('BackToLogin')
+    $regStatus = $authWindow.FindName('RegStatus')
+    $regPassword.Add_PasswordChanged({ $regPasswordVisible.Text = $regPassword.Password }.GetNewClosure())
+    $regPasswordVisible.Add_TextChanged({ $regPassword.Password = $regPasswordVisible.Text }.GetNewClosure())
+    $script:WorexRegPasswordVisible = $false
     $registerButton.Add_Click({
-        [xml]$rx = @'
-<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Title="WOREX TWEAKS | Create account" Height="650" Width="560" WindowStartupLocation="CenterScreen" ResizeMode="NoResize" Background="#090710" Foreground="#F6EEFF">
- <Grid><Grid.Background><LinearGradientBrush StartPoint="0,0" EndPoint="1,1"><GradientStop Color="#100817" Offset="0"/><GradientStop Color="#080B16" Offset="1"/></LinearGradientBrush></Grid.Background>
- <Canvas IsHitTestVisible="False" Opacity="0.3"><Ellipse Width="5" Height="5" Fill="#E600FF" Canvas.Left="55" Canvas.Top="90"/><Ellipse Width="4" Height="4" Fill="#FF35E8" Canvas.Left="470" Canvas.Top="500"/><Line X1="55" Y1="90" X2="230" Y2="180" Stroke="#8D159C"/><Line X1="230" Y1="180" X2="470" Y2="500" Stroke="#8D159C"/></Canvas>
- <Border Width="440" Padding="40,34" CornerRadius="18" Background="#1B1422" BorderBrush="#702080" BorderThickness="1" HorizontalAlignment="Center" VerticalAlignment="Center"><Border.Effect><DropShadowEffect BlurRadius="28" ShadowDepth="0" Opacity="0.35" Color="#D000FF"/></Border.Effect><StackPanel>
-  <TextBlock Text="JOIN WOREX" Foreground="#E000FF" FontSize="30" FontWeight="Bold" HorizontalAlignment="Center" Margin="0,0,0,28"/>
-  <TextBox x:Name="FullName" Height="48" FontSize="14" Padding="16" Margin="0,0,0,18" Background="#25202A" Foreground="#F6EEFF" BorderBrush="#514454" VerticalContentAlignment="Center" ToolTip="Full Name"/>
-  <TextBox x:Name="NewEmail" Height="48" FontSize="14" Padding="16" Margin="0,0,0,18" Background="#25202A" Foreground="#F6EEFF" BorderBrush="#514454" VerticalContentAlignment="Center" ToolTip="Email"/>
-  <Grid Height="48" Margin="0,0,0,22"><PasswordBox x:Name="NewPassword" Height="48" FontSize="14" Padding="16,14,80,14" Background="#25202A" Foreground="#F6EEFF" BorderBrush="#514454"/><TextBox x:Name="NewPasswordText" Height="48" FontSize="14" Padding="16,14,80,14" Background="#25202A" Foreground="#F6EEFF" BorderBrush="#514454" Visibility="Collapsed" VerticalContentAlignment="Center"/><Button x:Name="RegShow" Content="SHOW" Width="64" Height="36" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,6,0" Background="#9C00D8" Foreground="White" FontSize="10"/></Grid>
-  <Button x:Name="CreateNow" Content="CREATE FREE ACCOUNT" Height="50" Background="#C000E8" Foreground="White" FontSize="14" FontWeight="Bold"/>
-  <TextBlock Text="Start with your free WOREX account." Foreground="#A99BAD" FontSize="11" HorizontalAlignment="Center" Margin="0,15,0,18"/>
-  <StackPanel Orientation="Horizontal" HorizontalAlignment="Center"><TextBlock Text="Already have an account? " Foreground="#B8AFC0" VerticalAlignment="Center"/><Button x:Name="SignInLink" Content="Sign in" Background="Transparent" Foreground="#E000FF" Padding="2" Margin="0" BorderThickness="0"/></StackPanel>
-  <TextBlock x:Name="RegStatus" Foreground="#D8B8E8" TextWrapping="Wrap" TextAlignment="Center" MinHeight="38" Margin="0,15,0,0"/>
- </StackPanel></Border></Grid></Window>
-'@
-        $rr = New-Object System.Xml.XmlNodeReader $rx
-        $rw = [Windows.Markup.XamlReader]::Load($rr)
-        $fn = $rw.FindName('FullName'); $ne = $rw.FindName('NewEmail'); $np = $rw.FindName('NewPassword'); $npt = $rw.FindName('NewPasswordText')
-        $rt = $rw.FindName('RegShow'); $cn = $rw.FindName('CreateNow'); $rs = $rw.FindName('RegStatus')
-        $ne.Text = $emailBox.Text.Trim(); $visible = $false
-        $npt.Add_TextChanged({ $np.Password = $npt.Text }.GetNewClosure())
-        $rt.Add_Click({ if ($visible) { $np.Password=$npt.Text; $npt.Visibility='Collapsed'; $np.Visibility='Visible'; $rt.Content='SHOW'; $visible=$false } else { $npt.Text=$np.Password; $np.Visibility='Collapsed'; $npt.Visibility='Visible'; $rt.Content='HIDE'; $visible=$true; $npt.Focus(); $npt.CaretIndex=$npt.Text.Length } }.GetNewClosure())
-        $backToLogin = $rw.FindName('SignInLink')
-        $backToLogin.Add_Click({ $rw.DialogResult=$false; $rw.Close() }.GetNewClosure())
-        $cn.Add_Click({
-            $name=$fn.Text.Trim(); $mail=$ne.Text.Trim(); $pass=$np.Password
-            if ([string]::IsNullOrWhiteSpace($name) -or [string]::IsNullOrWhiteSpace($mail) -or [string]::IsNullOrWhiteSpace($pass)) { $rs.Text='Popuni sva polja.'; return }
-            if ($pass.Length -lt 8) { $rs.Text='Lozinka mora imati najmanje 8 karaktera.'; return }
-            $cn.IsEnabled=$false; $rs.Text='Creating your account...'
-            try {
-                $result=& $authRequest -Path '/auth/v1/signup' -Body @{ email=$mail; password=$pass; data=@{ full_name=$name; name=$name } }
-                if ($result.session.access_token) { $script:WorexAuthSession=$result.session; if ($rememberBox.IsChecked) { & $saveRefreshToken -Token ([string]$result.session.refresh_token) }; $rs.Text='Account created successfully.'; $rw.DialogResult=$true }
-                else { $rs.Text='Account created! Check your email and confirm your address, then sign in.' }
-            } catch { $msg=$_.Exception.Message; if ($_.ErrorDetails.Message) { try { $d=$_.ErrorDetails.Message | ConvertFrom-Json; if ($d.msg) {$msg=[string]$d.msg} elseif ($d.message) {$msg=[string]$d.message} } catch {} }; $rs.Text="Registration failed: $msg" }
-            finally { $cn.IsEnabled=$true }
-        }.GetNewClosure())
-        $null=$rw.ShowDialog()
-        if ($script:WorexAuthSession -and $script:WorexAuthSession.access_token) { $authWindow.DialogResult=$true }
+        $regEmail.Text = $emailBox.Text.Trim()
+        $loginView.Visibility = 'Collapsed'
+        $registrationView.Visibility = 'Visible'
+        $regStatus.Text = 'Enter your details to create a WOREX account.'
+        $regFullName.Focus()
+    }.GetNewClosure())
+    $backToLogin.Add_Click({
+        $registrationView.Visibility = 'Collapsed'
+        $loginView.Visibility = 'Visible'
+        $statusText.Text = 'Sign in to continue to WOREX TWEAKS.'
+        $emailBox.Focus()
+    }.GetNewClosure())
+    $regToggle.Add_Click({
+        if ($script:WorexRegPasswordVisible) {
+            $regPassword.Password = $regPasswordVisible.Text
+            $regPasswordVisible.Visibility = 'Collapsed'
+            $regPassword.Visibility = 'Visible'
+            $regToggle.Content = 'SHOW'
+            $script:WorexRegPasswordVisible = $false
+        } else {
+            $regPasswordVisible.Text = $regPassword.Password
+            $regPassword.Visibility = 'Collapsed'
+            $regPasswordVisible.Visibility = 'Visible'
+            $regToggle.Content = 'HIDE'
+            $script:WorexRegPasswordVisible = $true
+            $regPasswordVisible.Focus()
+            $regPasswordVisible.CaretIndex = $regPasswordVisible.Text.Length
+        }
+    }.GetNewClosure())
+    $createAccountNow.Add_Click({
+        $name = $regFullName.Text.Trim()
+        $mail = $regEmail.Text.Trim()
+        $pass = $regPassword.Password
+        if ([string]::IsNullOrWhiteSpace($name) -or [string]::IsNullOrWhiteSpace($mail) -or [string]::IsNullOrWhiteSpace($pass)) {
+            $regStatus.Text = 'Please fill in your full name, email address and password.'
+            return
+        }
+        if ($pass.Length -lt 8) {
+            $regStatus.Text = 'Password must contain at least 8 characters.'
+            return
+        }
+        $createAccountNow.IsEnabled = $false
+        $regStatus.Text = 'Creating your WOREX account...'
+        try {
+            $result = & $authRequest -Path '/auth/v1/signup' -Body @{ email = $mail; password = $pass; data = @{ full_name = $name; name = $name } }
+            if ($result.session.access_token) {
+                $script:WorexAuthSession = $result.session
+                if ($rememberBox.IsChecked) { & $saveRefreshToken -Token ([string]$result.session.refresh_token) }
+                $regStatus.Text = 'Account created successfully. Signing you in...'
+                $authWindow.DialogResult = $true
+            } else {
+                $regStatus.Text = 'Account created! Check your email and confirm your address, then return here to sign in.'
+            }
+        } catch {
+            $message = $_.Exception.Message
+            if ($_.ErrorDetails.Message) {
+                try { $detail = $_.ErrorDetails.Message | ConvertFrom-Json; if ($detail.msg) { $message = [string]$detail.msg } elseif ($detail.message) { $message = [string]$detail.message } } catch {}
+            }
+            $regStatus.Text = "Registration failed: $message"
+        } finally {
+            $createAccountNow.IsEnabled = $true
+        }
     }.GetNewClosure())
 
     $null = $authWindow.ShowDialog()
