@@ -1221,7 +1221,7 @@ function Test-WorexSavedSession {
         $session = Invoke-WorexAuthRequest -Path '/auth/v1/token?grant_type=refresh_token' -Body @{ refresh_token = $refresh }
         if ($session.access_token) {
             $script:WorexAuthSession = $session
-            Save-WorexRefreshToken -Token ([string]$session.refresh_token)
+            & $saveRefreshToken -Token ([string]$session.refresh_token)
             return $true
         }
     } catch {
@@ -1293,6 +1293,10 @@ function Show-WorexLogin {
     $loginButton = $authWindow.FindName('LoginButton')
     $registerButton = $authWindow.FindName('RegisterButton')
     $statusText = $authWindow.FindName('AuthStatus')
+    # Capture helper functions before creating event-handler closures.
+    $authRequest = ${function:Invoke-WorexAuthRequest}
+    $saveRefreshToken = ${function:Save-WorexRefreshToken}
+    $removeSavedSession = ${function:Remove-WorexSavedSession}
 
     $loginButton.Add_Click({
         $email = $emailBox.Text.Trim()
@@ -1305,11 +1309,11 @@ function Show-WorexLogin {
         $registerButton.IsEnabled = $false
         $statusText.Text = 'Prijavljivanje...'
         try {
-            $session = Invoke-WorexAuthRequest -Path '/auth/v1/token?grant_type=password' -Body @{ email = $email; password = $password }
+            $session = & $authRequest -Path '/auth/v1/token?grant_type=password' -Body @{ email = $email; password = $password }
             if (-not $session.access_token) { throw 'Supabase nije vratio aktivnu sesiju.' }
             $script:WorexAuthSession = $session
             if ($rememberBox.IsChecked) { Save-WorexRefreshToken -Token ([string]$session.refresh_token) }
-            else { Remove-WorexSavedSession }
+            else { & $removeSavedSession }
             $authWindow.DialogResult = $true
         } catch {
             $message = $_.Exception.Message
@@ -1341,10 +1345,10 @@ function Show-WorexLogin {
         $registerButton.IsEnabled = $false
         $statusText.Text = 'Kreiranje naloga...'
         try {
-            $result = Invoke-WorexAuthRequest -Path '/auth/v1/signup' -Body @{ email = $email; password = $password }
+            $result = & $authRequest -Path '/auth/v1/signup' -Body @{ email = $email; password = $password }
             if ($result.session.access_token) {
                 $script:WorexAuthSession = $result.session
-                if ($rememberBox.IsChecked) { Save-WorexRefreshToken -Token ([string]$result.session.refresh_token) }
+                if ($rememberBox.IsChecked) { & $saveRefreshToken -Token ([string]$result.session.refresh_token) }
                 $statusText.Text = 'Nalog je napravljen. Možeš da se prijaviš.'
             } else {
                 $statusText.Text = 'Nalog je kreiran. Proveri email i potvrdi adresu, pa se prijavi.'
