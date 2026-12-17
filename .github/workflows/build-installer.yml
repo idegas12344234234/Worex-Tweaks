@@ -1,0 +1,42 @@
+name: Build WOREX TWEAKS Installer
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "worex.ps1"
+      - "installer/**"
+      - ".github/workflows/build-installer.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Inno Setup
+        shell: pwsh
+        run: choco install innosetup --yes --no-progress
+
+      - name: Compile installer
+        shell: pwsh
+        run: |
+          $compiler = "$env:ProgramFiles(x86)\Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $compiler)) {
+            $compiler = "$env:ProgramFiles\Inno Setup 6\ISCC.exe"
+          }
+          if (-not (Test-Path $compiler)) { throw "Inno Setup compiler not found." }
+          & $compiler "installer\WorexTweaks.iss"
+          if ($LASTEXITCODE -ne 0) { throw "Inno Setup compilation failed: $LASTEXITCODE" }
+
+      - name: Upload setup executable
+        uses: actions/upload-artifact@v4
+        with:
+          name: WorexTweaks-Setup
+          path: dist/*.exe
+          if-no-files-found: error
+          retention-days: 14
