@@ -1287,7 +1287,6 @@ function Show-WorexLogin {
             if ($rememberBox.IsChecked) { Save-WorexRefreshToken -Token ([string]$session.refresh_token) }
             else { Remove-WorexSavedSession }
             $authWindow.DialogResult = $true
-            $authWindow.Close()
         } catch {
             $message = $_.Exception.Message
             if ($_.ErrorDetails.Message) {
